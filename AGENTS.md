@@ -5,7 +5,10 @@ Team Goals Management Platform: annual team self-assessment and SMART-goal track
 ## Hard Rules
 
 - Enable RLS on every new Supabase table, with one policy per operation and role. Add migrations to `supabase/migrations/` named `YYYYMMDDHHmmss_short_description.sql`.
+- The hosted project grants no default table privileges to API roles: every new table needs explicit `grant ... to authenticated` matching its policies (see @supabase/migrations/20261208203000_api_role_grants.sql). Never grant to `anon`.
 - Only the manager may set a goal's final status (completed, postponed, not applicable, stopped, not completed). Enforce this in RLS and the API route, not only in the UI.
+- Manager-only actions follow one pattern: a DB trigger/RPC check on `is_project_manager()` plus `assertManager()` (@src/lib/services/projects.ts) in the route. Writes to `projects`, `project_members` and `assessments` go only through the RPCs in @supabase/migrations/20261208190000_core_schema.sql.
+- Every schema change must update @src/db/schema.test.ts (PGlite runs the real migrations) and the hand-maintained @src/db/database.types.ts.
 - Validate every API route's input with zod (`import { z } from "astro/zod"`). The starter's auth routes skip validation; do not copy them.
 - Read secrets only through `astro:env/server` (declared in @astro.config.mjs). Never commit `.env`, `.dev.vars`, or registry tokens.
 - Install packages through the Curation registry set in @.npmrc. Never change it or put a token there.
@@ -18,12 +21,14 @@ Team Goals Management Platform: annual team self-assessment and SMART-goal track
 - `npm run lint` / `npm run lint:fix`: ESLint with `strictTypeChecked` rules (@eslint.config.js).
 - `npx astro check`: type check. CI runs it before the build.
 - `npm test`: watch mode; `npm run test:run`: single run; `npm run test:ui`: open Vitest UI. See @vitest.config.mjs.
-- `npm run smoke`: auth smoke test against a running server.
-- `npx supabase start`: local Supabase (requires Docker).
+- `npm run smoke`: auth + planning-flow smoke test against a running server.
+- `npx supabase start`: local Supabase (requires Docker). Not needed for database tests.
 
 ## Project Structure
 
-- `src/pages/` → pages; `src/pages/api/` → routes (export `GET`/`POST`).
+- `src/pages/` → pages; `src/pages/api/` → routes (export `GET`/`POST`). Project pages live under `src/pages/p/[projectId]/` and load through `loadProjectPage()` (@src/lib/page.ts), which returns 404 for non-members.
+- API routes are wrapped in `handler()` and use `requireAuth`/`parseBody`/`parseId` from @src/lib/api.ts. See @src/pages/api/projects/[projectId]/goals/[goalId]/status.ts.
+- Live data in islands uses `useLiveResource` (@src/components/hooks/useLiveResource.ts): Realtime events trigger a refetch of the JSON route. Child tables carry a `project_id` column so the Realtime filter works.
 - `src/components/` → Astro static + React islands; `src/components/ui/` → shadcn/ui; `src/components/hooks/` → hooks.
 - `src/lib/` → Supabase client & helpers; `src/lib/services/` → business logic; `src/types.ts` → shared types.
 - `src/middleware.ts` → resolves `locals.user`; add new protected routes to `PROTECTED_ROUTES`.

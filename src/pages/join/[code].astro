@@ -1,0 +1,18 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import JoinForm from "@/components/project/JoinForm";
+
+const code = Astro.params.code ?? "";
+---
+
+<Layout title="Join your team">
+  <div class="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+    <div class="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
+      <h1 class="mb-1 text-2xl font-semibold text-slate-900">Join your team</h1>
+      <p class="mb-6 text-sm text-slate-600">
+        No account needed. Your access stays in this browser, so use the same browser when you come back.
+      </p>
+      <JoinForm code={code} client:load />
+    </div>
+  </div>
+</Layout>

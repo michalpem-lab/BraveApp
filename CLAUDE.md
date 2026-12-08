@@ -18,11 +18,15 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 ### Auth flow
 
-- `src/lib/supabase.ts` — creates a Supabase SSR client using `@supabase/ssr` with cookie-based sessions. Uses `astro:env/server` for `SUPABASE_URL` and `SUPABASE_KEY` (server-only secrets declared in astro.config.mjs `env.schema`).
+- `src/lib/supabase.ts` — creates a typed (`Database`) Supabase SSR client using `@supabase/ssr` with cookie-based sessions. Uses `astro:env/server` for `SUPABASE_URL` and `SUPABASE_KEY` (server-only secrets declared in astro.config.mjs `env.schema`).
+- `src/lib/supabase-browser.ts` — browser client used only for Realtime; reads `PUBLIC_SUPABASE_URL`/`PUBLIC_SUPABASE_ANON_KEY` from `astro:env/client` and shares the cookie session, so subscriptions are RLS-scoped.
 - `src/middleware.ts` — runs on every request, resolves the current user, attaches to `context.locals.user`. Redirects unauthenticated users away from routes listed in `PROTECTED_ROUTES`.
-- API endpoints: `src/pages/api/auth/{signin,signup,signout}.ts`
+- Managers use email auth (`src/pages/api/auth/{signin,signup,signout}.ts`). Team members join through `/join/[code]` → `POST /api/join`, which calls `signInAnonymously()` and then the `join_project` RPC. `create_project` rejects anonymous users.
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
-- Protected page example: `src/pages/dashboard.astro`
+
+### Data model
+
+Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members`, `level_definitions` (+ trigger-written `level_definition_versions`), `assessments` (draft/locked with `definitions_snapshot`) + `assessment_entries`, `goals`, `goal_progress_updates` (append-only, must carry a number), `goal_comments` (one reply level). Locking an assessment freezes it and opens a new draft copied from it.
 
 ### shadcn/ui
 
@@ -31,5 +35,5 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 ### Environment
 
 - Node.js v26.13.0 (see `.nvmrc`)
-- Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev; `.dev.vars` is gitignored)
-- Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
+- Env vars: `SUPABASE_URL`, `SUPABASE_KEY`, optional `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` (Realtime; without them islands poll). Copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev; `.dev.vars` is gitignored.
+- Deploy: `npm run deploy` (build + `wrangler deploy`); CI auto-deploys `master` when the `CLOUDFLARE_API_TOKEN` secret is set. Live URL: https://braveapp.teamgoals.workers.dev

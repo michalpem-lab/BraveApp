@@ -1,0 +1,26 @@
+---
+import AppLayout from "@/layouts/AppLayout.astro";
+import AssessmentWorkspace from "@/components/project/AssessmentWorkspace";
+import { loadProjectPage, notFound } from "@/lib/page";
+import { getAssessmentState } from "@/lib/services/assessments";
+import { listDefinitions } from "@/lib/services/definitions";
+
+const page = await loadProjectPage(Astro);
+if (!page) return notFound();
+const { supabase, ctx } = page;
+const [definitions, assessment] = await Promise.all([
+  listDefinitions(supabase, ctx.project.id),
+  getAssessmentState(supabase, ctx.project.id),
+]);
+---
+
+<AppLayout title="Assessment" ctx={ctx} active="assessment">
+  <AssessmentWorkspace
+    projectId={ctx.project.id}
+    isManager={ctx.isManager}
+    members={ctx.members}
+    initialDefinitions={definitions}
+    initialAssessment={assessment}
+    client:load
+  />
+</AppLayout>

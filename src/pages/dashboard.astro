@@ -1,27 +1,52 @@
 ---
-import Layout from "@/layouts/Layout.astro";
+import AppLayout from "@/layouts/AppLayout.astro";
+import { createClient } from "@/lib/supabase";
+import { listProjects } from "@/lib/services/projects";
 
-const { user } = Astro.locals;
+const user = Astro.locals.user;
+const supabase = createClient(Astro.request.headers, Astro.cookies);
+const projects = supabase ? await listProjects(supabase) : [];
+const canCreate = user !== null && !user.is_anonymous;
 ---
 
-<Layout title="Dashboard">
-  <div class="bg-cosmic flex min-h-screen items-center justify-center p-4">
-    <div class="rounded-2xl border border-white/10 bg-white/10 p-8 text-center text-white backdrop-blur-xl">
-      <h1 class="mb-4 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
-        Dashboard
-      </h1>
-      <p class="text-blue-100/80">
-        Welcome, <span class="font-semibold text-white">{user?.email}</span>
-      </p>
-      <p class="mt-2 text-sm text-blue-100/50">This page is only for authenticated users.</p>
-      <form method="POST" action="/api/auth/signout" class="mt-6">
-        <button
-          type="submit"
-          class="rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-sm transition-colors hover:bg-white/20"
-        >
-          Sign out
-        </button>
-      </form>
+<AppLayout title="Dashboard">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold">Your projects</h1>
+      <p class="text-sm text-slate-600">Annual planning sessions you run or take part in.</p>
     </div>
+    {canCreate && (
+      <a
+        href="/projects/new"
+        class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800"
+      >
+        New project
+      </a>
+    )}
   </div>
-</Layout>
+
+  {projects.length === 0 ? (
+    <p class="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
+      {canCreate
+        ? "No projects yet. Create one and share the invite link with your team."
+        : "You have not joined a project yet. Ask your manager for the invite link."}
+    </p>
+  ) : (
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+      {projects.map((project) => (
+        <li>
+          <a
+            href={`/p/${project.id}`}
+            class="block rounded-lg border border-slate-200 bg-white p-4 shadow-xs hover:border-indigo-300"
+          >
+            <span class="font-medium">{project.name}</span>
+            <span class="ml-2 text-sm text-slate-500">{project.year}</span>
+            {project.manager_id === user?.id && (
+              <span class="ml-2 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-800">manager</span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</AppLayout>

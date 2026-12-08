@@ -1,8 +1,31 @@
 ---
-import Welcome from "@/components/Welcome.astro";
 import Layout from "@/layouts/Layout.astro";
+
+if (Astro.locals.user) {
+  return Astro.redirect("/dashboard");
+}
 ---
 
-<Layout>
-  <Welcome />
+<Layout title="Team Goals">
+  <main class="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+    <div class="max-w-xl text-center">
+      <h1 class="text-3xl font-semibold text-slate-900">Team Goals</h1>
+      <p class="mt-3 text-slate-600">
+        Run your annual planning session: agree on what each capability level means, assess where the team is, set SMART
+        goals, and track real progress all year.
+      </p>
+      <div class="mt-6 flex justify-center gap-3">
+        <a
+          href="/auth/signup"
+          class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-slate-800"
+        >
+          Start as a manager
+        </a>
+        <a href="/auth/signin" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-white">
+          Sign in
+        </a>
+      </div>
+      <p class="mt-4 text-sm text-slate-500">Team member? Open the invite link your manager shared.</p>
+    </div>
+  </main>
 </Layout>

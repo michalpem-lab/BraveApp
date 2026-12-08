@@ -1,8 +1,8 @@
-# 10x Astro Starter
+# Team Goals Management Platform
 
-![](./public/template.png)
+Annual team self-assessment and SMART-goal tracking. A manager runs a planning session, the team agrees on what each capability level means for six categories, assesses current and target state, creates ranked SMART goals, and tracks objective progress all year. Product scope: [context/foundation/prd.md](./context/foundation/prd.md).
 
-A modern, opinionated starter template for building fast, accessible web applications.
+Built on the 10x Astro Starter.
 
 ## Tech Stack
 
@@ -55,21 +55,31 @@ npm run dev
 - `npm run lint` - Run ESLint with type-checked rules
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
-- `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
+- `npm run test:run` - Unit tests plus database tests (migrations, RLS and manager-only rules run in-process with PGlite; no Docker needed)
+- `npm run smoke` - Smoke test auth and the planning flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
 
 ## Project Structure
 
 ```md
 .
 ├── src/
-│ ├── layouts/ # Astro layouts
-│ ├── pages/ # Astro pages
-│ │ └── api/ # API endpoints
-│ ├── components/ # UI components (Astro & React)
-│ └── assets/ # Static assets
+│ ├── layouts/ # Layout.astro (base) and AppLayout.astro (project shell)
+│ ├── pages/ # /dashboard, /projects/new, /join/[code], /p/[projectId]/...
+│ │ └── api/ # JSON API (zod-validated), see src/pages/api/projects
+│ ├── components/project/ # React islands (assessment, goals, goal detail)
+│ ├── components/hooks/ # useLiveResource (Realtime-driven refetch)
+│ ├── lib/services/ # Supabase queries per domain
+│ └── db/ # database.types.ts + PGlite schema tests
+├── supabase/migrations/ # Schema, RLS, triggers, RPCs
 ├── public/ # Public assets
 ├── wrangler.jsonc # Cloudflare Workers config
 ```
+
+## How access works
+
+- **Managers** sign up with email and create projects (`/projects/new`).
+- **Team members** open the invite link (`/join/<code>`), enter a name, and get an anonymous Supabase session. No password needed. Their access lives in that browser's cookies; if they clear the cookies they can rejoin with the link, but they come back as a new member.
+- Goal status, goal ranking, locking an assessment and rotating the invite link are **manager-only**. The rule is enforced by database triggers/RPCs and checked again in the API routes.
 
 ## Supabase Configuration
 
@@ -102,7 +112,11 @@ npx supabase start
 ```
 SUPABASE_URL=http://127.0.0.1:54321
 SUPABASE_KEY=<anon key from CLI output>
+PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+PUBLIC_SUPABASE_ANON_KEY=<anon key from CLI output>
 ```
+
+The `PUBLIC_*` pair powers live updates in the browser (Supabase Realtime, scoped by RLS). Without them the app falls back to polling every 15 seconds.
 
 5. To stop the stack when done:
 
@@ -112,21 +126,29 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+`npx supabase start` applies the migrations in `supabase/migrations/`. After you add a migration, run `npx supabase db reset`. Then regenerate the types with `npx supabase gen types typescript --local > src/db/database.types.ts` and keep the convenience aliases at the bottom of the file. Anonymous sign-ins are enabled in `supabase/config.toml`.
 
 ### Using a cloud Supabase project instead
 
 If you prefer to use a hosted Supabase project, add these variables to your `.env` and `.dev.vars` files:
 
-| Variable       | Description                                                |
-| -------------- | ---------------------------------------------------------- |
-| `SUPABASE_URL` | Project URL from Supabase dashboard → Settings → API       |
-| `SUPABASE_KEY` | `anon` public key from Supabase dashboard → Settings → API |
+| Variable                   | Description                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| `SUPABASE_URL`             | Project URL from Supabase dashboard → Settings → API       |
+| `SUPABASE_KEY`             | `anon` public key from Supabase dashboard → Settings → API |
+| `PUBLIC_SUPABASE_URL`      | Same project URL, exposed to the browser for Realtime      |
+| `PUBLIC_SUPABASE_ANON_KEY` | Same `anon` key, exposed to the browser for Realtime       |
 
 ```
 SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_KEY=<anon-key>
 ```
+
+For a hosted project you also need to:
+
+1. Apply the migrations: `npx supabase link --project-ref <ref>`, then `npx supabase db push`.
+2. Enable **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
+3. Turn on CAPTCHA or rate limits for anonymous sign-ins.
 
 ### Email confirmation in local development
 
@@ -140,12 +162,14 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 ### Auth routes
 
-| Route                 | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                             |
-| `/auth/signup`        | Email/password sign-up form                                             |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                     |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated) |
+| Route                 | Description                                                          |
+| --------------------- | -------------------------------------------------------------------- |
+| `/auth/signin`        | Email/password sign-in form (managers)                               |
+| `/auth/signup`        | Email/password sign-up form (managers)                               |
+| `/auth/confirm-email` | Post-signup "check your inbox" page                                  |
+| `/join/[code]`        | Team member joins via invite link (anonymous session)                |
+| `/dashboard`          | Projects you manage or joined                                        |
+| `/p/[projectId]`      | Summary; sub-pages `assessment`, `goals`, `goals/[goalId]`, `report` |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
 
@@ -153,30 +177,23 @@ Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_
 
 This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
 
-1. Build the project:
+The app is live at https://braveapp.teamgoals.workers.dev.
 
-```bash
-npm run build
-```
+- **Automatic:** every push to `master` that passes the `ci` and `smoke` jobs is deployed by the `deploy` job in `.github/workflows/ci.yml`. It needs a `CLOUDFLARE_API_TOKEN` repository secret (Cloudflare → My Profile → API Tokens → "Edit Cloudflare Workers" template). Without it the job logs a warning and skips the deploy.
+- **Manual:** `npm run deploy` (runs `astro build` then `wrangler deploy`). It needs `npx wrangler login` and the `PUBLIC_SUPABASE_*` values in `.env`.
 
-2. Deploy with Wrangler:
-
-```bash
-npx wrangler deploy
-```
-
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
+`SUPABASE_URL` and `SUPABASE_KEY` are Worker secrets (`npx wrangler secret put <NAME>`). `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` are inlined into the client bundle at build time; CI reuses the `SUPABASE_URL`/`SUPABASE_KEY` repository secrets for them. In Supabase, the Site URL and the redirect allow-list point at the workers.dev URL.
 
 ## Smoke test
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server or the production preview after dependency upgrades:
+`scripts/smoke.mjs` is a dependency-free Node script that walks the auth flow (sign-up, sign-in, protected page, sign-out) and the core planning flow over HTTP. The planning flow covers creating a project, an anonymous member joining, creating a goal, and checking that only the manager can change its status. Run it against the dev server or the production preview after dependency upgrades:
 
 ```bash
 npm run dev            # or: npm run build && npm run preview
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
-It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
+It needs a reachable Supabase instance (local or cloud) with the migrations applied, email confirmation disabled and anonymous sign-ins enabled.
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
@@ -184,7 +201,7 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 GitHub Actions runs two jobs on every push and PR to `master`:
 
-- **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
+- **ci** — lint, `astro check`, `npm run test:run` (including PGlite database tests) and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
 - **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
 
 ## License

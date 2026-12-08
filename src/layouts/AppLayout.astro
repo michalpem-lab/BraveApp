@@ -1,0 +1,81 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { cn } from "@/lib/utils";
+import type { ProjectContext } from "@/types";
+
+interface Props {
+  title: string;
+  ctx?: ProjectContext;
+  active?: "summary" | "assessment" | "goals" | "report";
+}
+
+const { title, ctx, active } = Astro.props;
+const user = Astro.locals.user;
+const me = ctx?.members.find((m) => m.user_id === ctx.currentUserId);
+const displayName = me?.display_name ?? user?.email ?? "Guest";
+
+const tabs = ctx
+  ? [
+      { key: "summary", label: "Summary", href: `/p/${ctx.project.id}` },
+      { key: "assessment", label: "Assessment", href: `/p/${ctx.project.id}/assessment` },
+      { key: "goals", label: "Goals", href: `/p/${ctx.project.id}/goals` },
+      { key: "report", label: "Report", href: `/p/${ctx.project.id}/report` },
+    ]
+  : [];
+---
+
+<Layout title={ctx ? `${title} · ${ctx.project.name}` : title}>
+  <div class="min-h-screen bg-slate-50 text-slate-900">
+    <header class="border-b border-slate-200 bg-white print:hidden">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <a href="/dashboard" class="font-semibold text-slate-900 hover:text-indigo-700">
+            Team Goals
+          </a>
+          {ctx && (
+            <>
+              <span class="text-slate-300">/</span>
+              <span class="font-medium">
+                {ctx.project.name} <span class="text-slate-500">{ctx.project.year}</span>
+              </span>
+            </>
+          )}
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-600">
+            {displayName}
+            {ctx?.isManager && (
+              <span class="ml-1 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-800">manager</span>
+            )}
+          </span>
+          <form method="POST" action="/api/auth/signout">
+            <button type="submit" class="text-indigo-700 hover:underline">
+              Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+      {tabs.length > 0 && (
+        <nav class="mx-auto flex max-w-6xl gap-1 px-4" aria-label="Project sections">
+          {tabs.map((tab) => (
+            <a
+              href={tab.href}
+              aria-current={tab.key === active ? "page" : undefined}
+              class={cn(
+                "border-b-2 px-3 py-2 text-sm font-medium",
+                tab.key === active
+                  ? "border-indigo-600 text-indigo-700"
+                  : "border-transparent text-slate-600 hover:text-slate-900",
+              )}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+    <main class="mx-auto max-w-6xl px-4 py-6">
+      <slot />
+    </main>
+  </div>
+</Layout>

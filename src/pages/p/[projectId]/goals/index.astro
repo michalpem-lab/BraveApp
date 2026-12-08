@@ -1,0 +1,26 @@
+---
+import AppLayout from "@/layouts/AppLayout.astro";
+import GoalsBoard from "@/components/project/GoalsBoard";
+import { categoryTargets, loadProjectPage, notFound } from "@/lib/page";
+import { getAssessmentState } from "@/lib/services/assessments";
+import { listGoals } from "@/lib/services/goals";
+
+const page = await loadProjectPage(Astro);
+if (!page) return notFound();
+const { supabase, ctx } = page;
+const [assessment, goals] = await Promise.all([
+  getAssessmentState(supabase, ctx.project.id),
+  listGoals(supabase, ctx.project.id),
+]);
+---
+
+<AppLayout title="Goals" ctx={ctx} active="goals">
+  <GoalsBoard
+    projectId={ctx.project.id}
+    isManager={ctx.isManager}
+    members={ctx.members}
+    targets={categoryTargets(assessment.draft?.entries ?? [])}
+    initialGoals={goals}
+    client:load
+  />
+</AppLayout>
