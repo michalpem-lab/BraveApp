@@ -14,18 +14,19 @@ Team Goals Management Platform: annual team self-assessment and SMART-goal track
 ## Commands
 
 - `npm run dev`: dev server (workerd runtime).
+- `npm run build`: SSR production build.
 - `npm run lint` / `npm run lint:fix`: ESLint with `strictTypeChecked` rules (@eslint.config.js).
 - `npx astro check`: type check. CI runs it before the build.
-- `npm run build`: SSR production build.
+- `npm test`: watch mode; `npm run test:run`: single run; `npm run test:ui`: open Vitest UI. See @vitest.config.mjs.
 - `npm run smoke`: auth smoke test against a running server.
 - `npx supabase start`: local Supabase (requires Docker).
 
 ## Project Structure
 
-- `src/pages/` holds pages, and `src/pages/api/` holds API routes (export uppercase `GET`/`POST`).
-- `src/components/` holds Astro components for static markup and React components only where interactivity is needed. shadcn/ui components go in `src/components/ui/`, and hooks in `src/components/hooks/`.
-- `src/lib/` holds the Supabase client and helpers; put business logic in `src/lib/services/`. Shared entity and DTO types go in `src/types.ts`.
-- `src/middleware.ts` resolves `locals.user`. Add new auth-only paths to `PROTECTED_ROUTES` there.
+- `src/pages/` → pages; `src/pages/api/` → routes (export `GET`/`POST`).
+- `src/components/` → Astro static + React islands; `src/components/ui/` → shadcn/ui; `src/components/hooks/` → hooks.
+- `src/lib/` → Supabase client & helpers; `src/lib/services/` → business logic; `src/types.ts` → shared types.
+- `src/middleware.ts` → resolves `locals.user`; add new protected routes to `PROTECTED_ROUTES`.
 
 ## Coding Conventions
 
@@ -36,10 +37,10 @@ Team Goals Management Platform: annual team self-assessment and SMART-goal track
 
 ## Testing
 
-There is no unit or e2e test runner yet. The gate is lint, `astro check`, build, and the smoke test. Document any test runner you add here.
+Vitest (@vitest.config.mjs) is the test runner; tests live alongside source (`*.test.ts`). Run `npm test` (watch) or `npm run test:run` (single pass). `npm run test:ui` opens the UI dashboard. CI runs `npm run test:run`.
 
 ## Commits & CI
 
-There is no git history yet, so the commit convention is still to be decided. @.github/workflows/ci.yml runs on pushes and PRs to `master` and needs the `SUPABASE_URL` and `SUPABASE_KEY` secrets plus Curation registry access for `npm ci`.
+Observed convention: prefix with `Security:`, `Fix:`, `docs:`, or feature name. Include `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer for AI-assisted commits. @.github/workflows/ci.yml runs on pushes and PRs to `master` with `SUPABASE_URL` and `SUPABASE_KEY` secrets. Run `npm audit` before pushing; use Curation registry (@.npmrc) for all dependencies. Never commit `.env`, `.dev.vars`, or tokens.
 
 Architecture detail: @CLAUDE.md.
