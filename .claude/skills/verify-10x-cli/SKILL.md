@@ -33,11 +33,11 @@ shipped Node bundle instead, `bun run build` and prefix commands with `VERIFY_EN
 
 Fixture served by the fake API (course `10xdevs3`, id `10xdevs-3`):
 
-| Lesson | Module state | Content |
-| --- | --- | --- |
-| `m1l1` | unlocked | skill `verify-fixture-skill`, prompt `verify-fixture-prompt`, rule, config `verify-fixture.json` |
-| `m1l2` | unlocked | skills `verify-m1l2-skill` and the six `core-skill-chain` members (`10x-frame` … `10x-impl-review`; `10x-plan` has two files) |
-| `m2l1` | locked (403) | — |
+| Lesson | Module state | Content                                                                                                                       |
+| ------ | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `m1l1` | unlocked     | skill `verify-fixture-skill`, prompt `verify-fixture-prompt`, rule, config `verify-fixture.json`                              |
+| `m1l2` | unlocked     | skills `verify-m1l2-skill` and the six `core-skill-chain` members (`10x-frame` … `10x-impl-review`; `10x-plan` has two files) |
+| `m2l1` | locked (403) | —                                                                                                                             |
 
 `$V bump <lessonId>` publishes a new upstream version (`v1` → `v2` in every file and a new
 catalog `contentHash`) — use it to prove `sync` and conflict handling.
@@ -126,9 +126,9 @@ older run: `VERIFY_RUN=<id> $V down`.
 
 ## Helpers
 
-| Script | Invocation |
-| --- | --- |
-| `scripts/verify.sh` | `$V <command>` — all of the above; `$V help` lists commands |
+| Script                | Invocation                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `scripts/verify.sh`   | `$V <command>` — all of the above; `$V help` lists commands                                          |
 | `scripts/fake-api.ts` | started by `$V up`; standalone: `bun .claude/skills/verify-10x-cli/scripts/fake-api.ts <dir> [port]` |
 
 Both are verification scaffolding, not product code. When the API contract changes

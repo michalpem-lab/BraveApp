@@ -15,6 +15,7 @@ description: >
 This skill is the second link in the bootstrap chain. For greenfield: `/10x-shape → /10x-prd → 10x-tech-stack-selector → bootstrapper`. For brownfield: `/10x-shape → /10x-prd → 10x-stack-assess → 10x-health-check`. Its single job: take a shaped notes file and emit a `context/foundation/prd.md` that conforms to the locked PRD schema, routing every gap to `## Open Questions` rather than inventing content.
 
 The skill auto-routes to the correct template based on `context_type` in the input:
+
 - **greenfield** → 10-section PRD template (product built from scratch)
 - **brownfield** → 11-section PRD template (delta-change to an existing system)
 
@@ -26,7 +27,7 @@ The locked schema this skill conforms to lives at `../10x-shape/references/prd-s
 
 **Use when**: the user has run `/10x-shape` (and `context/foundation/shape-notes.md` exists with a checkpoint block), OR the user has a raw notes file they want turned into a PRD draft, OR the user explicitly asks to (re-)generate `context/foundation/prd.md`.
 
-**Skip when**: the user is still ideating and has no notes — point at `/10x-shape` first. Skip also when the user wants to *edit* an existing PRD by hand — this skill writes whole files; surgical edits are out of scope.
+**Skip when**: the user is still ideating and has no notes — point at `/10x-shape` first. Skip also when the user wants to _edit_ an existing PRD by hand — this skill writes whole files; surgical edits are out of scope.
 
 ## Relationship to other skills
 
@@ -105,7 +106,7 @@ Score the input on a 0–4 shaped-vs-thin heuristic. Each signal contributes 1 p
 **Brownfield signals** (replace signal 1 when `context_type: brownfield`):
 
 1. **Frontmatter `checkpoint:` block present AND `context_type: brownfield`** — strongest signal that this came from `/10x-shape` in brownfield mode. Also check for `## Current System` section in the body.
-2–4. Same as greenfield.
+   2–4. Same as greenfield.
 
 Compute the total. Document the heuristic explicitly in the conversation so a future maintainer can tune it:
 

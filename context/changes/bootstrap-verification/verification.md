@@ -38,9 +38,9 @@ hints:
 
 ## Pre-scaffold verification
 
-| Signal      | Value                                                                 | Severity | Notes                                                                                                   |
-| ----------- | --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| npm package | not run                                                               | n/a      | cmd_template starts with `git clone`; no `create-*` CLI to check                                        |
+| Signal      | Value                                                                 | Severity | Notes                                                                                                  |
+| ----------- | --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| npm package | not run                                                               | n/a      | cmd_template starts with `git clone`; no `create-*` CLI to check                                       |
 | GitHub repo | przeprogramowani/10x-astro-starter last commit 2026-10-29 (`d85617c`) | fresh    | GitHub API rate-limited (anonymous; `gh` not authenticated) — used HEAD commit date of the fresh clone |
 
 ## Scaffold log
@@ -106,6 +106,7 @@ None.
 Next: a future skill will set up agent context (CLAUDE.md, AGENTS.md). For now, your project is scaffolded and verified — happy hacking.
 
 Useful manual steps in the meantime:
+
 - Delete the 50 identical `.scaffold` siblings from this re-run.
 - `npm audit fix` (non-major fixes: `cross-spawn`, `astro`, `eslint`), then re-run `npm audit`.
 - `git init` (if you have not already) to start your own repo history.

@@ -115,7 +115,7 @@ Sequence:
 2. If a package name was derived, run `npm view <package> version` and `npm view <package> time.modified`.
 3. From the chosen card, parse `docs_url`. If it points at `github.com/<owner>/<repo>`, run `gh api repos/<owner>/<repo> --jq '.pushed_at'`.
 4. Compute severity per the thresholds in `pre-scaffold-verification.md` (fresh / aged / stale).
-For `starter_id: custom`: skip the npm step and run the GitHub check against `custom_starter.docs_url` only if it is a GitHub URL; otherwise log "no recency signal available".
+   For `starter_id: custom`: skip the npm step and run the GitHub check against `custom_starter.docs_url` only if it is a GitHub URL; otherwise log "no recency signal available".
 
 5. Print one summary line in conversation. Prepend a one-line "Heads-up" warning if any signal is stale. Never block — proceed to Step 2 regardless.
 6. Stage the resolved package name (if any), GitHub repo URL (if any), both timestamps, and both severities into the in-memory verification record. Step 4 writes that record to disk.

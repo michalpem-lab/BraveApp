@@ -1,0 +1,27 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "supabase: login, link, db push",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"npx supabase login && npx supabase link --project-ref akfoowampyokbctexahp && npx supabase db push"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "cloudflare: wrangler deploy",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"wrangler",
+				"deploy"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

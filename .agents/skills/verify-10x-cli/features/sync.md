@@ -35,7 +35,7 @@ Preconditions:
   `data.dryRun` `false`; `totals.resources.skippedConflict` is `1`; `m1l1` reports `status`
   `updated`, so `totals.conflicts` is `0` while `totals.lessonsWithConflicts` is `1`.
   In a TTY run (`$V tty`) the summary ends with `To replace edited skills and prompts:
-  10x sync --force.`
+10x sync --force.`
 - **State.** `.claude/skills/verify-fixture-skill/SKILL.md` ends with `Fixture skill v2`;
   `CLAUDE.md` holds `Fixture rule v2`; the prompt still holds `# Fixture prompt v1` and
   `local edit`.

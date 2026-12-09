@@ -18,7 +18,7 @@ timeline_budget:
 
 Strategic planning sessions fail to create lasting alignment. Teams assess their capability (e.g., "Quality = level 3") but different people interpret "level 3" differently, so the shared understanding evaporates. Goals set during planning lose urgency mid-year because there's no continuous visibility or discipline to track them. Managers lack objective data to understand real completion and re-prioritize as business needs shift.
 
-The insight: the problem isn't the planning — it's the shared language and the follow-through. If a team can collaboratively define what each capability level *actually means* in their context, make explicit both where they are and where they want to be, and then track progress against objective metrics, strategic focus persists.
+The insight: the problem isn't the planning — it's the shared language and the follow-through. If a team can collaboratively define what each capability level _actually means_ in their context, make explicit both where they are and where they want to be, and then track progress against objective metrics, strategic focus persists.
 
 ## User & Persona
 

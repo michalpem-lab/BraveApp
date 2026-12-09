@@ -225,7 +225,7 @@ Frontmatter keyed on the schema in `references/handoff-schema.md`:
 ```yaml
 ---
 starter_id: <key from registry | custom>
-custom_starter:            # only when starter_id is custom
+custom_starter: # only when starter_id is custom
   name: <framework name>
   docs_url: <official docs URL>
 package_manager: <card-prescribed string; may be omitted for some ecosystems>
@@ -246,7 +246,6 @@ hints:
   has_ai: <bool>
   has_background_jobs: <bool>
 ---
-
 ## Why this stack
 
 <one paragraph, ≤ 200 words>

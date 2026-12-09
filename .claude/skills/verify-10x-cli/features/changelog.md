@@ -39,7 +39,7 @@ Preconditions:
   starts `Latest toolkit changes (no baseline recorded)` and ends with
   `Run 10x sync to record your baseline.`
 - **Applied fallback.** Run `$V cli filtered -- get m1l1 --type skills --name
-  verify-fixture-skill --tool claude-code` (a filtered get does not record), then
+verify-fixture-skill --tool claude-code` (a filtered get does not record), then
   `$V cli applied -- changelog`: `data.baseline.source` `applied` with a `date`.
 - **Record (Phase 1).** Run `$V cli get -- get m1l1 --tool claude-code` and
   `$V cli sync -- sync --tool claude-code`. `.claude/.10x-cli-manifest.json` has
@@ -71,7 +71,7 @@ Preconditions:
 - The fake route follows the toolkit contract: `since` and `sinceDate` together, a
   malformed version/date, or `limit` outside 1–100 answer `400 {"error":"invalid_query"}`.
   The CLI never sends both, so probe that with `curl -H 'Authorization: Bearer
-  fake-access-seed' "$API_URL/api/changelog?since=v2.59.0&sinceDate=2026-10-01"` (the API
+fake-access-seed' "$API_URL/api/changelog?since=v2.59.0&sinceDate=2026-10-01"` (the API
   URL is in `run.env`); without the header it answers `401`.
 - Recording is silent: a 404 or empty list leaves the manifest untouched and changes
   neither output nor exit code. Only `--verbose` mentions it.

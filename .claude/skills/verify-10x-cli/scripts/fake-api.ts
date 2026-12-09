@@ -29,16 +29,33 @@ import type { paths } from "../../../../src/generated/api-types";
 import type { ChangelogEntry, SkillOverview } from "../../../../src/lib/api-content";
 
 // JSON body of a documented response, so regenerated api-types flag drift here too.
-type Body<P extends keyof paths, M extends "get" | "post", S extends number = 200> =
-  paths[P][M] extends { responses: infer R }
-    ? S extends keyof R ? R[S] extends { content: { "application/json": infer J } } ? J : never : never
-    : never;
+type Body<P extends keyof paths, M extends "get" | "post", S extends number = 200> = paths[P][M] extends {
+  responses: infer R;
+}
+  ? S extends keyof R
+    ? R[S] extends { content: { "application/json": infer J } }
+      ? J
+      : never
+    : never
+  : never;
 type Bundle = Body<"/api/lessons/{course}/{lessonId}", "get">;
 type ErrorCode =
-  | "invalid_json" | "session_not_found" | "unauthorized" | "course_not_found"
-  | "module_not_found" | "lesson_not_found" | "module_locked" | "artifact_not_found" | "not_found"
-  | "invalid_query" | "invalid_request" | "invalid_release" | "course_access_denied"
-  | "skill_not_found" | "skill_group_not_found" | "skill_group_incomplete";
+  | "invalid_json"
+  | "session_not_found"
+  | "unauthorized"
+  | "course_not_found"
+  | "module_not_found"
+  | "lesson_not_found"
+  | "module_locked"
+  | "artifact_not_found"
+  | "not_found"
+  | "invalid_query"
+  | "invalid_request"
+  | "invalid_release"
+  | "course_access_denied"
+  | "skill_not_found"
+  | "skill_group_not_found"
+  | "skill_group_incomplete";
 
 const runDir = process.argv[2];
 if (!runDir) {
@@ -57,16 +74,54 @@ const UNGRANTED_COURSE = { id: "10xdevs-4", slug: "10xdevs4" };
 const RELEASE_AT = "2026-01-01T00:00:00.000Z";
 
 type Lesson = {
-  lessonId: string; module: number; lesson: number; title: string; summary: string; version: number;
+  lessonId: string;
+  module: number;
+  lesson: number;
+  title: string;
+  summary: string;
+  version: number;
 };
 const lessons: Lesson[] = [
-  { lessonId: "m1l1", module: 1, lesson: 1, title: "Verify fixture: first lesson", summary: "Skill, prompt, rule and config", version: 1 },
-  { lessonId: "m1l2", module: 1, lesson: 2, title: "Verify fixture: second lesson", summary: "Second skill", version: 1 },
-  { lessonId: "m2l1", module: 2, lesson: 1, title: "Verify fixture: locked lesson", summary: "Module 2 is locked", version: 1 },
+  {
+    lessonId: "m1l1",
+    module: 1,
+    lesson: 1,
+    title: "Verify fixture: first lesson",
+    summary: "Skill, prompt, rule and config",
+    version: 1,
+  },
+  {
+    lessonId: "m1l2",
+    module: 1,
+    lesson: 2,
+    title: "Verify fixture: second lesson",
+    summary: "Second skill",
+    version: 1,
+  },
+  {
+    lessonId: "m2l1",
+    module: 2,
+    lesson: 1,
+    title: "Verify fixture: locked lesson",
+    summary: "Module 2 is locked",
+    version: 1,
+  },
 ];
 const modules = [
-  { module: 1, title: "Fixture module 1", releaseAt: RELEASE_AT, stateOverride: null, effectiveState: "unlocked" as const },
-  { module: 2, title: "Fixture module 2 (locked)", releaseAt: "2099-01-01T00:00:00.000Z", stateOverride: "locked" as const, effectiveState: "locked" as const },
+  {
+    module: 1,
+    title: "Fixture module 1",
+    releaseAt: RELEASE_AT,
+    stateOverride: null,
+    effectiveState: "unlocked" as const,
+  },
+  {
+    module: 2,
+    title: "Fixture module 2 (locked)",
+    releaseAt: "2099-01-01T00:00:00.000Z",
+    stateOverride: "locked" as const,
+    effectiveState: "locked" as const,
+  },
 ];
 
 function bundle(l: Lesson): Bundle {
@@ -75,7 +130,17 @@ function bundle(l: Lesson): Bundle {
   if (l.lessonId === "m1l1")
     return {
       ...base,
-      skills: [{ name: "verify-fixture-skill", files: [{ path: "SKILL.md", content: `---\nname: verify-fixture-skill\ndescription: Fixture skill from the fake API (${v}).\n---\n\n# Fixture skill ${v}\n` }] }],
+      skills: [
+        {
+          name: "verify-fixture-skill",
+          files: [
+            {
+              path: "SKILL.md",
+              content: `---\nname: verify-fixture-skill\ndescription: Fixture skill from the fake API (${v}).\n---\n\n# Fixture skill ${v}\n`,
+            },
+          ],
+        },
+      ],
       prompts: [{ name: "verify-fixture-prompt", content: `# Fixture prompt ${v}\n` }],
       rules: [{ name: "verify-fixture-rule", content: `Fixture rule ${v}: keep answers short.\n` }],
       configs: [{ name: "verify-fixture.json", content: `{ "fixture": "${v}" }\n` }],
@@ -83,28 +148,59 @@ function bundle(l: Lesson): Bundle {
   return {
     ...base,
     skills: [
-      { name: `verify-${l.lessonId}-skill`, files: [{ path: "SKILL.md", content: `---\nname: verify-${l.lessonId}-skill\ndescription: Fixture skill for ${l.lessonId} (${v}).\n---\n\n# ${l.lessonId} ${v}\n` }] },
+      {
+        name: `verify-${l.lessonId}-skill`,
+        files: [
+          {
+            path: "SKILL.md",
+            content: `---\nname: verify-${l.lessonId}-skill\ndescription: Fixture skill for ${l.lessonId} (${v}).\n---\n\n# ${l.lessonId} ${v}\n`,
+          },
+        ],
+      },
       // m1l2 is the source lesson of the standalone skill routes: it delivers the whole core chain.
       ...(l.lessonId === "m1l2" ? CORE_CHAIN.map((name) => chainSkill(name, v)) : []),
     ],
-    prompts: [], rules: [], configs: [],
+    prompts: [],
+    rules: [],
+    configs: [],
   };
 }
 
 // Core Skill Chain fixture, in group order. 10x-plan carries a second file so
 // multi-file skills and per-file outcomes are visible.
-const CORE_CHAIN = ["10x-frame", "10x-research", "10x-plan", "10x-plan-review", "10x-implement", "10x-impl-review"] as const;
+const CORE_CHAIN = [
+  "10x-frame",
+  "10x-research",
+  "10x-plan",
+  "10x-plan-review",
+  "10x-implement",
+  "10x-impl-review",
+] as const;
 function chainSkill(name: string, v: string): Bundle["skills"][number] {
-  const files = [{ path: "SKILL.md", content: `---\nname: ${name}\ndescription: Core chain fixture skill ${name} (${v}).\n---\n\n# ${name} ${v}\n` }];
+  const files = [
+    {
+      path: "SKILL.md",
+      content: `---\nname: ${name}\ndescription: Core chain fixture skill ${name} (${v}).\n---\n\n# ${name} ${v}\n`,
+    },
+  ];
   if (name === "10x-plan") files.push({ path: "references/plan-template.md", content: `# Plan template ${v}\n` });
   return { name, files };
 }
 // Toolkit release changelog, newest-first like the real endpoint.
 const releaseEntry = (version: string, previousVersion: string | null, releasedAt: string): ChangelogEntry => ({
-  schemaVersion: 1, version, previousVersion, releasedAt, model: "fake-model",
+  schemaVersion: 1,
+  version,
+  previousVersion,
+  releasedAt,
+  model: "fake-model",
   highlights: [`Fixture change in ${version}.`],
   markdown: `### Skills\n\n- verify-fixture-skill: fixture change in ${version}.\n`,
-  artifacts: { skills: [{ name: "verify-fixture-skill", status: "modified", summary: null }], prompts: [], rules: [], configTemplates: [] },
+  artifacts: {
+    skills: [{ name: "verify-fixture-skill", status: "modified", summary: null }],
+    prompts: [],
+    rules: [],
+    configTemplates: [],
+  },
 });
 const changelog: ChangelogEntry[] = [
   releaseEntry("v2.59.2", "v2.59.1", "2026-10-05T09:00:00.000Z"),
@@ -120,11 +216,26 @@ const skillOverview = (language: "en" | "pl"): SkillOverview => ({
   name: "verify-fixture-skill",
   language,
   updatedAt: "2026-11-01T10:00:00.000Z",
-  stage: language === "pl" ? "Główny łańcuch, krok 3: po research, przed implement" : "Core chain, step 3: after research, before implement",
-  problem: language === "pl" ? "Agent bez planu podejmuje kluczowe decyzje po cichu i odkrywasz je dopiero w diffie." : "Without a plan the agent makes key decisions silently, and you find them in the diff.",
-  solution: language === "pl" ? "Przepytuje Cię i zapisuje etapy z warunkami sukcesu." : "Interviews you and writes phases with success criteria.",
-  whenToUse: language === "pl" ? "Przed każdą zmianą większą niż szybki fix." : "Before any change bigger than a quick fix.",
-  artifacts: [{ path: "context/changes/<change-id>/plan.md", purpose: language === "pl" ? "Etapy i checklista Progress" : "Phases and the Progress checklist" }],
+  stage:
+    language === "pl"
+      ? "Główny łańcuch, krok 3: po research, przed implement"
+      : "Core chain, step 3: after research, before implement",
+  problem:
+    language === "pl"
+      ? "Agent bez planu podejmuje kluczowe decyzje po cichu i odkrywasz je dopiero w diffie."
+      : "Without a plan the agent makes key decisions silently, and you find them in the diff.",
+  solution:
+    language === "pl"
+      ? "Przepytuje Cię i zapisuje etapy z warunkami sukcesu."
+      : "Interviews you and writes phases with success criteria.",
+  whenToUse:
+    language === "pl" ? "Przed każdą zmianą większą niż szybki fix." : "Before any change bigger than a quick fix.",
+  artifacts: [
+    {
+      path: "context/changes/<change-id>/plan.md",
+      purpose: language === "pl" ? "Etapy i checklista Progress" : "Phases and the Progress checklist",
+    },
+  ],
   related: [{ name: "verify-m1l2-skill", why: language === "pl" ? "Realizuje plan" : "Executes the plan" }],
 });
 
@@ -148,7 +259,17 @@ const group = {
   },
   skills: [...CORE_CHAIN] as string[],
 };
-const SUPPORTED_TOOLS = ["claude-code", "cursor", "copilot", "codex", "generic", "gemini", "kiro", "devin-desktop", "factory"];
+const SUPPORTED_TOOLS = [
+  "claude-code",
+  "cursor",
+  "copilot",
+  "codex",
+  "generic",
+  "gemini",
+  "kiro",
+  "devin-desktop",
+  "factory",
+];
 const SKILL_ID = /^[a-z0-9][a-z0-9-]*$/;
 const RELEASE_ID = /^r-[a-f0-9]{64}$/;
 /** Lessons in course order whose bundle delivers every name, newest first (the server's candidates). */
@@ -162,7 +283,9 @@ const sourceLessons = (names: readonly string[]) =>
  */
 function selectGrant(hint: string | null, delivered: boolean, notFound: ErrorCode): { id: string } | Response {
   if (hint !== null && !isCourse(hint)) {
-    return hint === UNGRANTED_COURSE.id || hint === UNGRANTED_COURSE.slug ? fail("course_access_denied", 403) : fail("course_not_found", 404);
+    return hint === UNGRANTED_COURSE.id || hint === UNGRANTED_COURSE.slug
+      ? fail("course_access_denied", 403)
+      : fail("course_not_found", 404);
   }
   return delivered ? { id: COURSE.id } : fail(notFound, 404);
 }
@@ -171,7 +294,8 @@ function selectGrant(hint: string | null, delivered: boolean, notFound: ErrorCod
 function contentQuery(q: URLSearchParams): { tool: string; lang: string } | Response {
   const tool = q.get("tool") ?? "claude-code";
   const lang = q.get("lang") ?? "en";
-  if (!SUPPORTED_TOOLS.includes(tool)) return json({ error: `Invalid tool '${tool}'. Supported: ${SUPPORTED_TOOLS.join(", ")}` }, 400);
+  if (!SUPPORTED_TOOLS.includes(tool))
+    return json({ error: `Invalid tool '${tool}'. Supported: ${SUPPORTED_TOOLS.join(", ")}` }, 400);
   if (lang !== "en" && lang !== "pl") return json({ error: `Invalid lang '${lang}'. Supported: en, pl` }, 400);
   const release = q.get("release");
   if (release !== null && !RELEASE_ID.test(release)) return fail("invalid_release", 400);
@@ -193,8 +317,12 @@ function skillResponse(name: string, q: URLSearchParams): Response {
   const source = sources[0]!;
   const skill = bundle(source).skills.find((s) => s.name === name)!;
   const body: Body<"/api/skills/{name}", "get"> = {
-    type: "skills", name: skill.name, files: skill.files,
-    grantedBy: { kind: "course", id: grant.id }, sourceCourse: grant.id, sourceLessonId: source.lessonId,
+    type: "skills",
+    name: skill.name,
+    files: skill.files,
+    grantedBy: { kind: "course", id: grant.id },
+    sourceCourse: grant.id,
+    sourceLessonId: source.lessonId,
   };
   return signed(body, langHeaders(query.lang));
 }
@@ -204,11 +332,20 @@ function skillGroupsResponse(q: URLSearchParams): Response {
   const lang = q.get("lang") ?? "en";
   if (lang !== "en" && lang !== "pl") return json({ error: `Invalid lang '${lang}'. Supported: en, pl` }, 400);
   const course = q.get("course");
-  const known = course === null || isCourse(course) || course === UNGRANTED_COURSE.id || course === UNGRANTED_COURSE.slug;
+  const known =
+    course === null || isCourse(course) || course === UNGRANTED_COURSE.id || course === UNGRANTED_COURSE.slug;
   if (!known) return fail("course_not_found", 404);
   if (course !== null && !isCourse(course)) return fail("course_access_denied", 403);
   // The registry says the fixture course delivers the group, so it is always listed.
-  const groups = [{ id: group.id, title: group.title[lang], summary: group.summary[lang], skills: [...group.skills], courses: [COURSE.id] }];
+  const groups = [
+    {
+      id: group.id,
+      title: group.title[lang],
+      summary: group.summary[lang],
+      skills: [...group.skills],
+      courses: [COURSE.id],
+    },
+  ];
   return json({ groups } satisfies Body<"/api/skill-groups", "get">);
 }
 
@@ -225,8 +362,13 @@ function skillGroupSkillsResponse(id: string, q: URLSearchParams): Response {
   const skills = bundle(source).skills;
   const body: Body<"/api/skill-groups/{group}/skills", "get"> = {
     group: group.id,
-    skills: group.skills.map((name) => { const s = skills.find((x) => x.name === name)!; return { name: s.name, files: s.files }; }),
-    grantedBy: { kind: "course", id: grant.id }, sourceCourse: grant.id, sourceLessonId: source.lessonId,
+    skills: group.skills.map((name) => {
+      const s = skills.find((x) => x.name === name)!;
+      return { name: s.name, files: s.files };
+    }),
+    grantedBy: { kind: "course", id: grant.id },
+    sourceCourse: grant.id,
+    sourceLessonId: source.lessonId,
   };
   return signed(body, langHeaders(query.lang));
 }
@@ -275,10 +417,19 @@ function changelogResponse(q: URLSearchParams): Response {
   return json({ entries: entries.slice(0, limit) });
 }
 
-const contentHash = (l: Lesson) => createHash("sha256").update(JSON.stringify(bundle(l))).digest("hex");
+const contentHash = (l: Lesson) =>
+  createHash("sha256")
+    .update(JSON.stringify(bundle(l)))
+    .digest("hex");
 const summaryOf = (l: Lesson): Body<"/api/catalog/{course}", "get">["lessons"][number] => ({
-  lessonId: l.lessonId, module: l.module, lesson: l.lesson, title: l.title, summary: l.summary,
-  bundlePath: `${COURSE.slug}/lessons/${l.lessonId}.json`, availableLanguages: ["en"], contentHash: contentHash(l),
+  lessonId: l.lessonId,
+  module: l.module,
+  lesson: l.lesson,
+  title: l.title,
+  summary: l.summary,
+  bundlePath: `${COURSE.slug}/lessons/${l.lessonId}.json`,
+  availableLanguages: ["en"],
+  contentHash: contentHash(l),
 });
 const unlocked = (l: Lesson) => modules.find((m) => m.module === l.module)?.effectiveState === "unlocked";
 
@@ -286,7 +437,8 @@ const unlocked = (l: Lesson) => modules.find((m) => m.module === l.module)?.effe
 const sessions = new Map<string, { email: string; clicked: boolean }>();
 let tokenSeq = 0;
 const tokens = (): Body<"/auth/verify", "get"> => ({
-  token: `fake-access-${++tokenSeq}`, refresh_token: `fake-refresh-${tokenSeq}`,
+  token: `fake-access-${++tokenSeq}`,
+  refresh_token: `fake-refresh-${tokenSeq}`,
   expires_at: new Date(Date.now() + 3600_000).toISOString(),
 });
 
@@ -297,10 +449,15 @@ function signed(data: unknown, extraHeaders: Record<string, string> = {}) {
   const body = JSON.stringify(data);
   const hash = createHash("sha256").update(body).digest("hex");
   const signature = sign(null, Buffer.from(`v1:${KEY_ID}:${hash}`), privateKey).toString("base64");
-  return new Response(body, { headers: {
-    "content-type": "application/json", "X-Bundle-Signature": signature,
-    "X-Bundle-Key-Id": String(KEY_ID), "X-Bundle-Content-Hash": hash, ...extraHeaders,
-  } });
+  return new Response(body, {
+    headers: {
+      "content-type": "application/json",
+      "X-Bundle-Signature": signature,
+      "X-Bundle-Key-Id": String(KEY_ID),
+      "X-Bundle-Content-Hash": hash,
+      ...extraHeaders,
+    },
+  });
 }
 const isCourse = (c: string) => c === COURSE.slug || c === COURSE.id;
 const authed = (req: Request) => (req.headers.get("authorization") ?? "").startsWith("Bearer fake-access-");
@@ -375,28 +532,46 @@ async function route(req: Request): Promise<Response> {
 
   if (!authed(req)) return fail("unauthorized", 401);
   if (path === "/api/changelog") return changelogRoute ? changelogResponse(url.searchParams) : fail("not_found", 404);
-  if (path === "/api/skill-overviews") return skillOverviewsRoute ? skillOverviewsResponse(url.searchParams) : fail("not_found", 404);
+  if (path === "/api/skill-overviews")
+    return skillOverviewsRoute ? skillOverviewsResponse(url.searchParams) : fail("not_found", 404);
   if (p[1] === "api" && (p[2] === "skills" || p[2] === "skill-groups")) {
     if (!skillsRoute) return fail("not_found", 404); // an older backend: no such route
     if (p[2] === "skills" && p.length === 4) return skillResponse(p[3]!, url.searchParams);
     if (p[2] === "skill-groups" && p.length === 3) return skillGroupsResponse(url.searchParams);
-    if (p[2] === "skill-groups" && p.length === 5 && p[4] === "skills") return skillGroupSkillsResponse(p[3]!, url.searchParams);
+    if (p[2] === "skill-groups" && p.length === 5 && p[4] === "skills")
+      return skillGroupSkillsResponse(p[3]!, url.searchParams);
     return fail("not_found", 404);
   }
   if (path === "/api/me/courses")
-    return json({ courses: [{ ...COURSE, available: true }], defaultCourse: COURSE.slug } satisfies Body<"/api/me/courses", "get">);
+    return json({ courses: [{ ...COURSE, available: true }], defaultCourse: COURSE.slug } satisfies Body<
+      "/api/me/courses",
+      "get"
+    >);
 
   // /api/<kind>/<course>/...
   const [, , kind, course, a, b, c] = p;
   if (!course || !isCourse(course)) return fail("course_not_found", 404);
   if (kind === "catalog")
-    return json({ course: COURSE.slug, modules, lessons: lessons.filter(unlocked).map(summaryOf) } satisfies Body<"/api/catalog/{course}", "get">);
-  if (kind === "modules" && !a) return json({ course: COURSE.slug, modules } satisfies Body<"/api/modules/{course}", "get">);
+    return json({ course: COURSE.slug, modules, lessons: lessons.filter(unlocked).map(summaryOf) } satisfies Body<
+      "/api/catalog/{course}",
+      "get"
+    >);
+  if (kind === "modules" && !a)
+    return json({ course: COURSE.slug, modules } satisfies Body<"/api/modules/{course}", "get">);
   if (kind === "modules" && a) {
     const m = modules.find((x) => x.module === Number(a));
     if (!m) return fail("module_not_found", 404);
     const ls = m.effectiveState === "unlocked" ? lessons.filter((l) => l.module === m.module) : [];
-    return json({ ...m, lessons: ls.map(({ lessonId, lesson, title, summary }) => ({ lessonId, lesson, title, summary, availableLanguages: ["en"] })) } satisfies Body<"/api/modules/{course}/{module}", "get">);
+    return json({
+      ...m,
+      lessons: ls.map(({ lessonId, lesson, title, summary }) => ({
+        lessonId,
+        lesson,
+        title,
+        summary,
+        availableLanguages: ["en"],
+      })),
+    } satisfies Body<"/api/modules/{course}/{module}", "get">);
   }
   const lesson = lessons.find((l) => l.lessonId === a);
   if (!lesson) return fail("lesson_not_found", 404);
@@ -428,6 +603,9 @@ const info = { url: `http://127.0.0.1:${server.port}`, port: server.port, pid: p
 writeFileSync(join(runDir, "api.json"), JSON.stringify(info, null, 2));
 console.log(`fake-api ready ${info.url} pid=${process.pid}`);
 
-const stop = () => { server.stop(true); process.exit(0); };
+const stop = () => {
+  server.stop(true);
+  process.exit(0);
+};
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);

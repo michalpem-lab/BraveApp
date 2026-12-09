@@ -25,27 +25,20 @@
         }
       },
       "10x-init": {
-        "files": [
-          "SKILL.md"
-        ],
+        "files": ["SKILL.md"],
         "contentHashes": {
           "SKILL.md": "42f2fea16d2e9e46e9f1fd25f98d7426b4f72fe474ba596d08dbdf87a91c3e36"
         }
       },
       "10x-shape": {
-        "files": [
-          "SKILL.md",
-          "references/prd-schema.md"
-        ],
+        "files": ["SKILL.md", "references/prd-schema.md"],
         "contentHashes": {
           "SKILL.md": "39ad5aabecaa4e763589af3b8a0385907e8fa14ef3d3371870e0d2a32fe964fe",
           "references/prd-schema.md": "69e487a419e06fedd9d7761a6be1f375b5290839bdc58eaca1c1f64fe5f3516e"
         }
       },
       "10x-prd": {
-        "files": [
-          "SKILL.md"
-        ],
+        "files": ["SKILL.md"],
         "contentHashes": {
           "SKILL.md": "b822a3b4350f384928ebb872151c1d50536afe00008516bf6cf3b1d7c27f6276"
         }
@@ -113,43 +106,32 @@
         }
       },
       "10x-health-check": {
-        "files": [
-          "SKILL.md",
-          "references/health-check-schema.md"
-        ],
+        "files": ["SKILL.md", "references/health-check-schema.md"],
         "contentHashes": {
           "SKILL.md": "43f3f312bd2e9c718fd097ed7211a178fafc9be1fb860757d12adeb05546539d",
           "references/health-check-schema.md": "6c7115da83ef2a4a396a9b703d94395a0904748bb586a6e182f2018fcbfedfe6"
         }
       },
       "10x-agents-md": {
-        "files": [
-          "SKILL.md"
-        ],
+        "files": ["SKILL.md"],
         "contentHashes": {
           "SKILL.md": "1f85588f81871efd4b9387acfbdad682c326f9c44ab2c673a7dc10237c0d4c6c"
         }
       },
       "10x-rule-review": {
-        "files": [
-          "SKILL.md"
-        ],
+        "files": ["SKILL.md"],
         "contentHashes": {
           "SKILL.md": "39d311fcdc89ca635685f4560a7c0684f62c58a7a9268f7bfc87e5230a8d65af"
         }
       },
       "10x-lesson": {
-        "files": [
-          "SKILL.md"
-        ],
+        "files": ["SKILL.md"],
         "contentHashes": {
           "SKILL.md": "c2da22384ba61e8ef9c958e003afbf59a022009e3f284f683770ce141fc0d49d"
         }
       }
     },
-    "prompts": [
-      "skill-explainer.md"
-    ],
+    "prompts": ["skill-explainer.md"],
     "configs": [],
     "promptHashes": {
       "skill-explainer.md": "32bbe1a7726c3f484994a0a5bfa37789acceeb73bcd14b4fd0661e81db59564c"
@@ -170,20 +152,13 @@
           ]
         },
         "10x-init": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-shape": {
-          "files": [
-            "SKILL.md",
-            "references/prd-schema.md"
-          ]
+          "files": ["SKILL.md", "references/prd-schema.md"]
         },
         "10x-prd": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         }
       },
       "prompts": [],
@@ -202,20 +177,13 @@
           ]
         },
         "10x-init": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-shape": {
-          "files": [
-            "SKILL.md",
-            "references/prd-schema.md"
-          ]
+          "files": ["SKILL.md", "references/prd-schema.md"]
         },
         "10x-prd": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-tech-stack-selector": {
           "files": [
@@ -240,9 +208,7 @@
           ]
         }
       },
-      "prompts": [
-        "skill-explainer.md"
-      ],
+      "prompts": ["skill-explainer.md"],
       "configs": [],
       "representation": {
         "lang": "en",
@@ -266,20 +232,13 @@
           ]
         },
         "10x-init": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-shape": {
-          "files": [
-            "SKILL.md",
-            "references/prd-schema.md"
-          ]
+          "files": ["SKILL.md", "references/prd-schema.md"]
         },
         "10x-prd": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-tech-stack-selector": {
           "files": [
@@ -316,15 +275,10 @@
           ]
         },
         "10x-health-check": {
-          "files": [
-            "SKILL.md",
-            "references/health-check-schema.md"
-          ]
+          "files": ["SKILL.md", "references/health-check-schema.md"]
         }
       },
-      "prompts": [
-        "skill-explainer.md"
-      ],
+      "prompts": ["skill-explainer.md"],
       "configs": []
     },
     "m1l4": {
@@ -340,20 +294,13 @@
           ]
         },
         "10x-init": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-shape": {
-          "files": [
-            "SKILL.md",
-            "references/prd-schema.md"
-          ]
+          "files": ["SKILL.md", "references/prd-schema.md"]
         },
         "10x-prd": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-tech-stack-selector": {
           "files": [
@@ -390,30 +337,19 @@
           ]
         },
         "10x-health-check": {
-          "files": [
-            "SKILL.md",
-            "references/health-check-schema.md"
-          ]
+          "files": ["SKILL.md", "references/health-check-schema.md"]
         },
         "10x-agents-md": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-rule-review": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         },
         "10x-lesson": {
-          "files": [
-            "SKILL.md"
-          ]
+          "files": ["SKILL.md"]
         }
       },
-      "prompts": [
-        "skill-explainer.md"
-      ],
+      "prompts": ["skill-explainer.md"],
       "configs": [],
       "representation": {
         "lang": "en",

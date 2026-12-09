@@ -292,15 +292,15 @@ unregister contract: use a new isolated project instead of hand-editing manifest
 
 Full skill trees land under the selected profile's `skills/<canonical-name>/`:
 
-| Profile | Tool directory | Rules file for full lesson delivery |
-|---|---|---|
-| claude-code | `.claude/` | `CLAUDE.md` |
-| cursor | `.cursor/` | `.cursor/rules/10x-course.mdc` |
-| copilot | `.github/` | `.github/copilot-instructions.md` |
-| codex | `.agents/` | `AGENTS.md` |
-| devin-desktop | `.devin/` | `AGENTS.md` |
-| gemini | `.gemini/` | `GEMINI.md` |
-| generic | `.ai/` | `AGENTS.md` |
+| Profile       | Tool directory | Rules file for full lesson delivery |
+| ------------- | -------------- | ----------------------------------- |
+| claude-code   | `.claude/`     | `CLAUDE.md`                         |
+| cursor        | `.cursor/`     | `.cursor/rules/10x-course.mdc`      |
+| copilot       | `.github/`     | `.github/copilot-instructions.md`   |
+| codex         | `.agents/`     | `AGENTS.md`                         |
+| devin-desktop | `.devin/`      | `AGENTS.md`                         |
+| gemini        | `.gemini/`     | `GEMINI.md`                         |
+| generic       | `.ai/`         | `AGENTS.md`                         |
 
 Profile changes may offer migrate, delete eligible managed files, or keep both;
 none means deleting arbitrary user content or switching the course edition.
@@ -316,28 +316,28 @@ the self-check for which edition this directory is on. Before first get, a missi
 tool directory can be expected; explain only that failure and keep other failures
 visible. Doctor exit 78 can coexist with outer JSON `status: "ok"`.
 
-| Symptom | Next step |
-|---|---|
-| Missing/expired auth | Inspect auth status and live-access result; let the user complete login through setup. Login may send email. |
-| No email received | Offer `10x_cli auth --method circle`; let the user request the message. |
-| `circle_login_disabled` | Circle is unavailable; use `10x_cli auth --method email`. |
-| `dm_rejected` | Enable Circle direct messages or use email login. |
-| `circle_login_expired` | Ask for a fresh Circle login or use email; never auto-resend. |
-| Denied course access | Confirm selected course and membership; changing tool/reinstalling does not grant access. |
-| Locked or unpublished v4 | Inspect module availability/release evidence; do not bypass the gate or fall back to v3. |
-| Unsupported name/missing index | Verify exact CLI package and content release; preserve the error for the release owner. |
-| `changelog_unsupported` | The backend does not serve the toolkit changelog yet; sync/get still work. Retry later; do not treat it as a content failure. |
-| `skill_overview_not_found` | No overview for that name in this course. Use the suggested names from the hint, or `--course` for another course. |
-| `skill_overviews_unsupported` | The backend does not serve skill overviews yet; sync/get still work. Retry later. |
-| `skill_not_found` / `skill_group_not_found` | No such skill or group in the course that would serve it. Use the hint's names, or `--course` for another course. |
-| `skill_install_unsupported` / `skill_groups_unsupported` | The backend has no lesson-free skill routes yet; use the filtered lesson get. Retry later. |
-| `skill_group_incomplete` | No lesson delivers every member right now. Report it to the course team; do not assemble the group from different lessons. |
-| Network/API failure | Keep diagnostics, retry the same context when service returns; no config reset. |
-| Missing `10x-idea-check` after setup | Older helper journeys selected only init/shape/prd. Check the actual commands, selected profile path and manifest; use the idea-check preview/get above to add its complete tree. If the files already exist, read that exact SKILL.md and check the agent's discovery/reload behavior before reinstalling. An absent slash command alone does not prove missing files. |
-| Wrong directory/profile | Recheck cwd and explicit flags; a fresh project may legitimately have no tool directory. |
-| Signature/release mismatch | Preserve failure and source identity; do not disable verification or reuse unrelated bytes. |
-| Edition/manifest conflict | Preserve binding and manifests for repair; use a separate v4 project rather than deleting them. |
-| File conflict or permission failure | Inspect affected paths and local edits, retain backup and resolve the specific issue. No broad chmod/reset/force. |
+| Symptom                                                  | Next step                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Missing/expired auth                                     | Inspect auth status and live-access result; let the user complete login through setup. Login may send email.                                                                                                                                                                                                                                                            |
+| No email received                                        | Offer `10x_cli auth --method circle`; let the user request the message.                                                                                                                                                                                                                                                                                                 |
+| `circle_login_disabled`                                  | Circle is unavailable; use `10x_cli auth --method email`.                                                                                                                                                                                                                                                                                                               |
+| `dm_rejected`                                            | Enable Circle direct messages or use email login.                                                                                                                                                                                                                                                                                                                       |
+| `circle_login_expired`                                   | Ask for a fresh Circle login or use email; never auto-resend.                                                                                                                                                                                                                                                                                                           |
+| Denied course access                                     | Confirm selected course and membership; changing tool/reinstalling does not grant access.                                                                                                                                                                                                                                                                               |
+| Locked or unpublished v4                                 | Inspect module availability/release evidence; do not bypass the gate or fall back to v3.                                                                                                                                                                                                                                                                                |
+| Unsupported name/missing index                           | Verify exact CLI package and content release; preserve the error for the release owner.                                                                                                                                                                                                                                                                                 |
+| `changelog_unsupported`                                  | The backend does not serve the toolkit changelog yet; sync/get still work. Retry later; do not treat it as a content failure.                                                                                                                                                                                                                                           |
+| `skill_overview_not_found`                               | No overview for that name in this course. Use the suggested names from the hint, or `--course` for another course.                                                                                                                                                                                                                                                      |
+| `skill_overviews_unsupported`                            | The backend does not serve skill overviews yet; sync/get still work. Retry later.                                                                                                                                                                                                                                                                                       |
+| `skill_not_found` / `skill_group_not_found`              | No such skill or group in the course that would serve it. Use the hint's names, or `--course` for another course.                                                                                                                                                                                                                                                       |
+| `skill_install_unsupported` / `skill_groups_unsupported` | The backend has no lesson-free skill routes yet; use the filtered lesson get. Retry later.                                                                                                                                                                                                                                                                              |
+| `skill_group_incomplete`                                 | No lesson delivers every member right now. Report it to the course team; do not assemble the group from different lessons.                                                                                                                                                                                                                                              |
+| Network/API failure                                      | Keep diagnostics, retry the same context when service returns; no config reset.                                                                                                                                                                                                                                                                                         |
+| Missing `10x-idea-check` after setup                     | Older helper journeys selected only init/shape/prd. Check the actual commands, selected profile path and manifest; use the idea-check preview/get above to add its complete tree. If the files already exist, read that exact SKILL.md and check the agent's discovery/reload behavior before reinstalling. An absent slash command alone does not prove missing files. |
+| Wrong directory/profile                                  | Recheck cwd and explicit flags; a fresh project may legitimately have no tool directory.                                                                                                                                                                                                                                                                                |
+| Signature/release mismatch                               | Preserve failure and source identity; do not disable verification or reuse unrelated bytes.                                                                                                                                                                                                                                                                             |
+| Edition/manifest conflict                                | Preserve binding and manifests for repair; use a separate v4 project rather than deleting them.                                                                                                                                                                                                                                                                         |
+| File conflict or permission failure                      | Inspect affected paths and local edits, retain backup and resolve the specific issue. No broad chmod/reset/force.                                                                                                                                                                                                                                                       |
 
 Use `--verbose` only when needed, and redact credentials before sharing diagnostics.
 For unrelated day-to-day commands such as `bench`, inspect this runner's matching
