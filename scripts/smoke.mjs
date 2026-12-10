@@ -19,6 +19,11 @@ if (PRODUCTION) {
     console.error(`SMOKE_MODE=production needs ${missing.join(", ")}`);
     process.exit(1);
   }
+  // A project name here makes every route 404 and triggers a rollback; fail fast with a clear message instead.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(process.env.SMOKE_PROJECT_ID.trim())) {
+    console.error("SMOKE_PROJECT_ID must be the project's ID from its /p/<id> URL, not its name");
+    process.exit(1);
+  }
 }
 
 const email = PRODUCTION ? process.env.SMOKE_MANAGER_EMAIL : `smoke-${Date.now()}@example.com`;
@@ -110,7 +115,7 @@ const steps = [
 // The PRD planning flow end to end: a manager and an anonymously joined member set up a project, tune definitions,
 // assess (and in CI lock), create, assign and rank goals, track progress, discuss, close a goal and open every page.
 function planningFlowSteps() {
-  const state = { projectId: PRODUCTION ? process.env.SMOKE_PROJECT_ID : undefined };
+  const state = { projectId: PRODUCTION ? process.env.SMOKE_PROJECT_ID.trim() : undefined };
   const editedBody = `Smoke check ${Date.now()}: light, not written process`;
   const p = () => `/api/projects/${state.projectId}`;
   // Report the JSON body in place of a redirect location so failures are self-explanatory.
