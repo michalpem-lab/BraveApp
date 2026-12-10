@@ -11,7 +11,6 @@ export interface Database {
           name: string;
           year: number;
           manager_id: string;
-          invite_code: string;
           created_at: string;
         };
         Insert: {
@@ -19,7 +18,6 @@ export interface Database {
           name: string;
           year: number;
           manager_id: string;
-          invite_code?: string;
           created_at?: string;
         };
         Update: {
@@ -27,32 +25,58 @@ export interface Database {
           name?: string;
           year?: number;
           manager_id?: string;
-          invite_code?: string;
           created_at?: string;
         };
         Relationships: [];
       };
       project_members: {
         Row: {
+          id: string;
           project_id: string;
-          user_id: string;
+          user_id: string | null;
           display_name: string;
           role: Database["public"]["Enums"]["member_role"];
           joined_at: string;
+          previous_user_ids: string[];
+          removed_at: string | null;
         };
         Insert: {
+          id?: string;
           project_id: string;
-          user_id: string;
+          user_id?: string | null;
           display_name: string;
           role?: Database["public"]["Enums"]["member_role"];
           joined_at?: string;
+          previous_user_ids?: string[];
+          removed_at?: string | null;
         };
         Update: {
+          id?: string;
           project_id?: string;
-          user_id?: string;
+          user_id?: string | null;
           display_name?: string;
           role?: Database["public"]["Enums"]["member_role"];
           joined_at?: string;
+          previous_user_ids?: string[];
+          removed_at?: string | null;
+        };
+        Relationships: [];
+      };
+      member_invites: {
+        Row: {
+          member_id: string;
+          project_id: string;
+          code: string;
+        };
+        Insert: {
+          member_id: string;
+          project_id: string;
+          code?: string;
+        };
+        Update: {
+          member_id?: string;
+          project_id?: string;
+          code?: string;
         };
         Relationships: [];
       };
@@ -191,7 +215,7 @@ export interface Database {
           description: string;
           success_metric: string;
           target_date: string | null;
-          owner_id: string | null;
+          owner_member_id: string | null;
           rank: number;
           status: Database["public"]["Enums"]["goal_status"];
           status_changed_at: string | null;
@@ -208,7 +232,7 @@ export interface Database {
           description?: string;
           success_metric: string;
           target_date?: string | null;
-          owner_id?: string | null;
+          owner_member_id?: string | null;
           rank?: number;
           status?: Database["public"]["Enums"]["goal_status"];
           status_changed_at?: string | null;
@@ -225,7 +249,7 @@ export interface Database {
           description?: string;
           success_metric?: string;
           target_date?: string | null;
-          owner_id?: string | null;
+          owner_member_id?: string | null;
           rank?: number;
           status?: Database["public"]["Enums"]["goal_status"];
           status_changed_at?: string | null;
@@ -309,15 +333,27 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       create_project: {
-        Args: { p_name: string; p_year: number; p_manager_name: string };
+        Args: { p_name: string; p_year: number; p_manager_name: string; p_member_names?: string[] };
         Returns: string;
       };
-      join_project: {
-        Args: { p_code: string; p_display_name: string };
+      add_members: {
+        Args: { p_project_id: string; p_names: string[] };
+        Returns: undefined;
+      };
+      rename_member: {
+        Args: { p_member_id: string; p_display_name: string };
+        Returns: undefined;
+      };
+      remove_member: {
+        Args: { p_member_id: string };
+        Returns: undefined;
+      };
+      reset_member_link: {
+        Args: { p_member_id: string };
         Returns: string;
       };
-      rotate_invite_code: {
-        Args: { p_project_id: string };
+      claim_member: {
+        Args: { p_code: string };
         Returns: string;
       };
       reorder_goals: {

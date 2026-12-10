@@ -21,12 +21,12 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - `src/lib/supabase.ts` — creates a typed (`Database`) Supabase SSR client using `@supabase/ssr` with cookie-based sessions. Uses `astro:env/server` for `SUPABASE_URL` and `SUPABASE_KEY` (server-only secrets declared in astro.config.mjs `env.schema`).
 - `src/lib/supabase-browser.ts` — browser client used only for Realtime; reads `PUBLIC_SUPABASE_URL`/`PUBLIC_SUPABASE_ANON_KEY` from `astro:env/client` and shares the cookie session, so subscriptions are RLS-scoped.
 - `src/middleware.ts` — runs on every request, resolves the current user, attaches to `context.locals.user`. Redirects unauthenticated users away from routes listed in `PROTECTED_ROUTES`.
-- Managers use email auth (`src/pages/api/auth/{signin,signup,signout}.ts`). Team members join through `/join/[code]` → `POST /api/join`, which calls `signInAnonymously()` and then the `join_project` RPC. `create_project` rejects anonymous users.
+- Managers use email auth (`src/pages/api/auth/{signin,signup,signout}.ts`). Team members join through their personal link `/join/[code]` → `POST /api/join`, which calls `signInAnonymously()` when there is no session and then `claim_member(code)`; reopening the link on another device moves the roster entry to the new login (one device at a time) and keeps the old login in `previous_user_ids` for history names. The manager manages the roster (`add_members`, `rename_member`, `remove_member`, `reset_member_link`) via `/api/projects/[projectId]/members`. `create_project` rejects anonymous users.
 - Auth pages: `src/pages/auth/{signin,signup,confirm-email}.astro`
 
 ### Data model
 
-Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members`, `level_definitions` (+ trigger-written `level_definition_versions`), `assessments` (draft/locked with `definitions_snapshot`) + `assessment_entries`, `goals`, `goal_progress_updates` (append-only, must carry a number), `goal_comments` (one reply level). Locking an assessment freezes it and opens a new draft copied from it.
+Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members` (roster entries with their own `id`; `user_id` is null until someone joins, after a link reset and after soft removal), `member_invites` (personal link codes, manager-only, not in Realtime), `level_definitions` (+ trigger-written `level_definition_versions`), `assessments` (draft/locked with `definitions_snapshot`) + `assessment_entries`, `goals` (owner is `owner_member_id`, a roster entry), `goal_progress_updates` (append-only, must carry a number), `goal_comments` (one reply level). Locking an assessment freezes it and opens a new draft copied from it.
 
 ### shadcn/ui
 
@@ -36,6 +36,7 @@ Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members`
 
 - Node.js v26.13.0 (see `.nvmrc`)
 - Env vars: `SUPABASE_URL`, `SUPABASE_KEY`, optional `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` (Realtime; without them islands poll). Copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev; `.dev.vars` is gitignored.
+- Migrations are not applied by CI: apply new files in `supabase/migrations/` to the hosted project by hand (SQL editor or `npx supabase db push`) right before merging the code that needs them, after taking a backup point.
 - Deploy: `npm run deploy` (build + `wrangler deploy`); CI auto-deploys `master` when the `CLOUDFLARE_API_TOKEN` secret is set. Live URL: https://braveapp.teamgoals.workers.dev
 - Post-deploy check: after each deploy CI runs `SMOKE_MODE=production npm run smoke` against the live URL; if it fails twice it runs `wrangler rollback` and the run goes red. It is skipped with a warning unless the GitHub secrets `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD` (a manager account with confirmed email) and `SMOKE_PROJECT_ID` (a project that account manages, used only for this check) are set.
 <!-- BEGIN @przeprogramowani/10x-cli -->

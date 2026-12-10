@@ -1,19 +1,17 @@
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ErrorNote, Field, inputClass } from "@/components/project/ui";
+import { ErrorNote } from "@/components/project/ui";
 import { apiFetch } from "@/lib/client-api";
 import { joinProjectSchema } from "@/lib/schemas";
 
 export default function JoinForm({ code }: { code: string }) {
-  const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function submit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const parsed = joinProjectSchema.safeParse({ code, displayName });
+  async function join() {
+    const parsed = joinProjectSchema.safeParse({ code });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid input");
+      setError(parsed.error.issues[0]?.message ?? "Invalid personal link");
       return;
     }
     setPending(true);
@@ -28,24 +26,11 @@ export default function JoinForm({ code }: { code: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
-      <Field label="Your name" htmlFor="displayName">
-        <input
-          id="displayName"
-          className={inputClass}
-          value={displayName}
-          onChange={(e) => {
-            setDisplayName(e.target.value);
-          }}
-          placeholder="How the team will see you"
-          maxLength={60}
-          required
-        />
-      </Field>
+    <div className="space-y-4">
       <ErrorNote message={error} />
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="button" disabled={pending} className="w-full" onClick={() => void join()}>
         {pending ? "Joining…" : "Join the team"}
       </Button>
-    </form>
+    </div>
   );
 }

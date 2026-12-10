@@ -59,7 +59,7 @@ export async function createGoal(supabase: TypedSupabaseClient, projectId: strin
       description: input.description,
       success_metric: input.successMetric,
       target_date: input.targetDate,
-      owner_id: input.ownerId,
+      owner_member_id: input.ownerId,
     })
     .select()
     .single();
@@ -79,7 +79,7 @@ export async function updateGoal(
   if (input.description !== undefined) update.description = input.description;
   if (input.successMetric !== undefined) update.success_metric = input.successMetric;
   if (input.targetDate !== undefined) update.target_date = input.targetDate;
-  if (input.ownerId !== undefined) update.owner_id = input.ownerId;
+  if (input.ownerId !== undefined) update.owner_member_id = input.ownerId;
   return patchGoal(supabase, projectId, goalId, update);
 }
 

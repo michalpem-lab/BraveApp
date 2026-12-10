@@ -1,8 +1,21 @@
 import type { Member, ProgressUpdate } from "@/types";
 
+// Resolves an author/editor login to a name, including logins from a device the person has since replaced.
 export function memberName(members: readonly Member[], userId: string | null): string {
   if (!userId) return "Unassigned";
-  return members.find((m) => m.user_id === userId)?.display_name ?? "Former member";
+  return (
+    members.find((m) => m.user_id === userId || m.previous_user_ids.includes(userId))?.display_name ?? "Former member"
+  );
+}
+
+// Goal owners are roster entries, so they can be people who have not joined yet.
+export function ownerName(members: readonly Member[], memberId: string | null): string {
+  if (!memberId) return "Unassigned";
+  return members.find((m) => m.id === memberId)?.display_name ?? "Former member";
+}
+
+export function activeMembers(members: readonly Member[]): Member[] {
+  return members.filter((m) => m.removed_at === null);
 }
 
 function formatNumber(value: number): string {

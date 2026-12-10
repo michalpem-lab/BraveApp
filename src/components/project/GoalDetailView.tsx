@@ -6,7 +6,7 @@ import { GoalForm, type CategoryTarget, type GoalFormValues } from "@/components
 import { ErrorNote, Field, inputClass, MANAGER_ONLY_HINT, ProgressBar, StatusBadge } from "@/components/project/ui";
 import { apiFetch } from "@/lib/client-api";
 import { CATEGORY_LABELS, GOAL_STATUSES, GOAL_STATUS_LABELS, type Category, type GoalStatus } from "@/lib/domain";
-import { formatDate, formatDateTime, formatProgress, memberName, progressPercent } from "@/lib/format";
+import { formatDate, formatDateTime, formatProgress, memberName, ownerName, progressPercent } from "@/lib/format";
 import { progressUpdateSchema } from "@/lib/schemas";
 import type { GoalComment, GoalDetail, Member } from "@/types";
 
@@ -73,7 +73,7 @@ export default function GoalDetailView({ projectId, isManager, currentUserId, me
               description: goal.description,
               successMetric: goal.success_metric,
               targetDate: goal.target_date,
-              ownerId: goal.owner_id,
+              ownerId: goal.owner_member_id,
             }}
             submitLabel="Save changes"
             onSubmit={saveEdit}
@@ -87,7 +87,7 @@ export default function GoalDetailView({ projectId, isManager, currentUserId, me
               <div>
                 <h1 className="text-2xl font-semibold">{goal.title}</h1>
                 <p className="text-sm text-slate-600">
-                  {CATEGORY_LABELS[goal.category]} · Owner: {memberName(members, goal.owner_id)}
+                  {CATEGORY_LABELS[goal.category]} · Owner: {ownerName(members, goal.owner_member_id)}
                   {goal.target_date && <> · Due {formatDate(goal.target_date)}</>}
                 </p>
               </div>

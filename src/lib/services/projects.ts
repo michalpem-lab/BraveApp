@@ -18,7 +18,7 @@ export async function getProjectContext(
     supabase.from("projects").select("*").eq("id", projectId).maybeSingle(),
     supabase
       .from("project_members")
-      .select("user_id, display_name, role")
+      .select("id, user_id, display_name, role, previous_user_ids, removed_at")
       .eq("project_id", projectId)
       .order("joined_at"),
   ]);
@@ -50,31 +50,21 @@ export async function assertMember(supabase: TypedSupabaseClient, projectId: str
 
 export async function createProject(
   supabase: TypedSupabaseClient,
-  input: { name: string; year: number; managerName: string },
+  input: { name: string; year: number; managerName: string; members?: string[] },
 ): Promise<string> {
   const { data, error } = await supabase.rpc("create_project", {
     p_name: input.name,
     p_year: input.year,
     p_manager_name: input.managerName,
+    p_member_names: input.members ?? [],
   });
   if (error) throw fromPostgrest(error);
   return data;
 }
 
-export async function joinProject(
-  supabase: TypedSupabaseClient,
-  input: { code: string; displayName: string },
-): Promise<string> {
-  const { data, error } = await supabase.rpc("join_project", {
-    p_code: input.code,
-    p_display_name: input.displayName,
-  });
-  if (error) throw fromPostgrest(error);
-  return data;
-}
-
-export async function rotateInviteCode(supabase: TypedSupabaseClient, projectId: string): Promise<string> {
-  const { data, error } = await supabase.rpc("rotate_invite_code", { p_project_id: projectId });
+// Binds the signed-in browser to the roster entry behind a personal link; returns the project id.
+export async function claimMember(supabase: TypedSupabaseClient, code: string): Promise<string> {
+  const { data, error } = await supabase.rpc("claim_member", { p_code: code });
   if (error) throw fromPostgrest(error);
   return data;
 }

@@ -44,9 +44,9 @@ Strategic planning sessions fail because people interpret capability levels diff
 | ID   | Change ID                        | Outcome (user can …)                                                                                     | Prerequisites | PRD refs                                                                                                         | Status   |
 | ---- | -------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
 | F-01 | production-error-visibility      | (foundation) production errors are captured with enough context to diagnose them                         | —             | NFR Data durability, NFR Multi-user concurrent safety                                                            | ready    |
-| S-01 | full-planning-flow-check         | manager and an invited member can complete the whole planning flow on the live app, re-proven per deploy | —             | US-01, US-02, US-03, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014 | in-progress |
+| S-01 | full-planning-flow-check         | manager and an invited member can complete the whole planning flow on the live app, re-proven per deploy | —             | US-01, US-02, US-03, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014 | done |
 | S-02 | live-collaboration-in-production | team members on separate devices see each other's changes within seconds without losing edits            | S-01          | US-01, US-02, FR-004, FR-009, NFR Real-time visibility, NFR Multi-user concurrent safety                         | proposed |
-| S-03 | team-access-and-roster           | manager enters the team list first and each member joins as (and returns to) their roster entry          | —             | US-01, FR-001, FR-002, FR-008, Access Control                                                                    | ready    |
+| S-03 | team-access-and-roster           | manager enters the team list first and each member joins as (and returns to) their roster entry          | —             | US-01, FR-001, FR-002, FR-008, Access Control                                                                    | in-progress |
 | S-04 | planning-vs-current-definitions  | team can see the definitions agreed at lock next to the current wording, in the summary and report       | S-01          | US-01, FR-004, FR-013, FR-014, Business Logic rule 1                                                             | proposed |
 | S-05 | assessment-target-radar          | team sees all six categories on one radar with current level, target level and the gap between them      | —             | US-01, FR-005, FR-006, FR-013                                                                                    | ready    |
 | S-06 | report-goals-by-dimension        | manager prints a report with a board of goals grouped in one column per category                         | —             | US-02, FR-007, FR-014, NFR Report clarity                                                                        | ready    |
@@ -104,7 +104,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
 - **Unknowns:**
   - Can the automated check run against the production setup without polluting real team data (e.g. a dedicated test project, cleanup)? — Owner: team. Block: no.
 - **Risk:** Broad by design — the PRD defines one eight-step workflow that is already built, so this slice verifies and fixes rather than builds; any defect it finds becomes a fix inside this change.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: Live collaboration holds up in production
 
@@ -133,7 +133,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
   - What stops one member from claiming another member's roster entry via the shared link (e.g. manager confirms claims, or a per-member link)? — Owner: user. Block: no (default: manager can release a wrong claim).
   - Can people not on the roster still join, or is the roster closed? — Owner: user. Block: no (default: closed; manager adds names).
 - **Risk:** Changes identity and goal ownership under existing data and manager-only rules; independent of the flow check but S-01's check must be updated to the roster-based join once this lands.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-04: Planning-time vs current definitions
 
@@ -209,3 +209,5 @@ Resolved 2026-12-10: team access model → manager enters the team list first (S
 ## Milestone History
 
 ## Done
+
+- **S-01: manager and an invited member can complete the whole planning flow on the live app — join, edit definitions and view their history, assess current and target state, lock, create and assign goals, re-rank, record progress, comment, set status, view the summary and print the report — and every deploy re-proves it automatically.** — Archived 2026-12-10 → `context/archive/2026-12-10-full-planning-flow-check/`. Lesson: —.

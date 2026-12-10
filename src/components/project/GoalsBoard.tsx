@@ -6,7 +6,7 @@ import { GoalForm, type CategoryTarget, type GoalFormValues } from "@/components
 import { ErrorNote, MANAGER_ONLY_HINT, ProgressBar, StatusBadge } from "@/components/project/ui";
 import { apiFetch } from "@/lib/client-api";
 import { CATEGORY_LABELS, type Category } from "@/lib/domain";
-import { formatProgress, memberName, progressPercent } from "@/lib/format";
+import { formatProgress, ownerName, progressPercent } from "@/lib/format";
 import type { GoalWithProgress, Member } from "@/types";
 
 interface Props {
@@ -105,7 +105,7 @@ export default function GoalsBoard({ projectId, isManager, members, targets, ini
                   {goal.title}
                 </a>
                 <p className="text-xs text-slate-500">
-                  {CATEGORY_LABELS[goal.category]} · {memberName(members, goal.owner_id)}
+                  {CATEGORY_LABELS[goal.category]} · {ownerName(members, goal.owner_member_id)}
                 </p>
               </div>
               <ProgressBar
