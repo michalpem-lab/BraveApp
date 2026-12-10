@@ -98,13 +98,14 @@ const steps = [
       ]),
   [
     "signin rejects wrong password",
-    () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong" } }),
+    () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong-password" } }),
     { status: 302, location: "/auth/signin?error=" },
   ],
   [
     "signin accepts correct password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password } }),
     { status: 302, location: "/" },
+    { setup: true },
   ],
   ["dashboard renders for signed-in user", () => request("/dashboard"), { status: 200 }],
   ...planningFlowSteps(),
@@ -151,6 +152,7 @@ function planningFlowSteps() {
             return { status: 200, data: `${res.data.length} leftover goal(s) removed` };
           }),
           { status: 200 },
+          { setup: true },
         ]
       : [
           "manager creates project",
@@ -170,7 +172,8 @@ function planningFlowSteps() {
       check(async () => {
         const res = await api(managerJar, "/api/projects");
         state.code = res.data?.find?.((project) => project.id === state.projectId)?.invite_code;
-        return res;
+        // The invite code is an access credential; keep it out of CI logs.
+        return { status: res.status, data: state.code ? "invite code found" : "invite code missing" };
       }),
       { status: 200 },
     ],
@@ -427,7 +430,8 @@ function planningFlowSteps() {
 }
 
 let failed = 0;
-for (const [name, run, expected] of steps) {
+let setupFailed = false;
+for (const [name, run, expected, { setup = false } = {}] of steps) {
   let actual;
   try {
     actual = await run();
@@ -441,9 +445,16 @@ for (const [name, run, expected] of steps) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}  -> ${actual.status} ${actual.location}`);
   if (!ok) {
     failed++;
+    setupFailed ||= setup;
     console.log(`      expected ${expected.status} ${expected.location ?? ""}`);
   }
 }
 
 console.log(failed ? `\n${failed} step(s) failed` : "\nAll smoke steps passed");
+// Exit 2 in production means the check itself could not sign in or reach the test project (bad SMOKE_* secrets),
+// so the deploy workflow must not roll back a release it never got to verify.
+if (PRODUCTION && setupFailed) {
+  console.log("Setup failed: check SMOKE_MANAGER_EMAIL, SMOKE_MANAGER_PASSWORD and SMOKE_PROJECT_ID.");
+  process.exit(2);
+}
 process.exit(failed ? 1 : 0);

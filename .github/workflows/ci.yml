@@ -118,6 +118,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       # A failed check is retried once (network blips), then the Worker is rolled back and the run fails.
+      # Exit code 2 means the check could not sign in or reach the test project (bad SMOKE_* secrets): no rollback.
       - if: steps.token.outputs.ready == 'true' && steps.smoke.outputs.ready == 'true'
         name: Verify production (rollback on failure)
         env:
@@ -129,10 +130,15 @@ jobs:
         run: |
           export BASE_URL="$PRODUCTION_URL"
           for i in $(seq 1 60); do curl -sf -o /dev/null "$PRODUCTION_URL/" && break; sleep 2; done
-          if npm run smoke; then exit 0; fi
-          echo "::warning::Post-deploy check failed; retrying once in 15s."
-          sleep 15
-          if npm run smoke; then exit 0; fi
+          for attempt in 1 2; do
+            code=0; node scripts/smoke.mjs || code=$?
+            if [ "$code" = 0 ]; then exit 0; fi
+            if [ "$code" = 2 ]; then
+              echo "::error::Post-deploy check could not sign in or reach the test project; fix the SMOKE_* secrets. Not rolling back."
+              exit 1
+            fi
+            if [ "$attempt" = 1 ]; then echo "::warning::Post-deploy check failed; retrying once in 15s."; sleep 15; fi
+          done
           echo "::error::Post-deploy check failed twice; rolling back to the previous Worker version."
           npx wrangler rollback -y -m "Post-deploy smoke failed for ${GITHUB_SHA::7}"
           exit 1

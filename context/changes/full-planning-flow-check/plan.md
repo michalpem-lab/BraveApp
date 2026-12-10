@@ -186,6 +186,15 @@ Run the production check after every deploy and roll back automatically when it 
 
 ---
 
+## Addendum (post-implementation, 2026-12-10)
+
+Changes made after the phases, from the first production run and the implementation review (`reviews/impl-review.md`):
+
+- **Project-ID guard (730a6e6):** production mode trims `SMOKE_PROJECT_ID` and exits 1 unless it is a UUID. Run #23 had the project name in the secret, which made every route 404 and rolled back a healthy deploy.
+- **Setup failures don't roll back (review F1):** in production mode, failures of "signin accepts correct password" or "manager removes leftover goals" exit 2; the deploy step reports a secrets problem and fails without `wrangler rollback`. App failures still exit 1 → retry → rollback.
+- **Invite code kept out of logs (review F2):** the "manager sees invite code" step logs only whether the code was found.
+- **Evidence for manual items (review F4):** 3.4 was satisfied by run #23 (wrong `SMOKE_PROJECT_ID` → two failures → `wrangler rollback` → red run, site kept serving) rather than a deliberate test; 3.3 was accepted on review (same skip pattern as the Cloudflare token check) without being observed.
+
 ## Testing Strategy
 
 ### Unit Tests:

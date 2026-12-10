@@ -1,7 +1,7 @@
 ---
 change_id: full-planning-flow-check
 title: Prove the full planning flow on the live app on every deploy
-status: implemented
+status: impl_reviewed
 created: 2026-12-10
 updated: 2026-12-10
 archived_at: null
