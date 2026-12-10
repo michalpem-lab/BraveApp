@@ -50,7 +50,14 @@ async function api(cookies, path, method = "GET", body) {
   });
   storeCookies(response, cookies);
   const text = await response.text();
-  return { status: response.status, data: text ? JSON.parse(text) : null };
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Non-JSON bodies (e.g. an HTML error page) are reported as text instead of crashing the run.
+    data = text.slice(0, 200);
+  }
+  return { status: response.status, data };
 }
 
 const steps = [
@@ -77,14 +84,29 @@ const steps = [
   ["dashboard redirects after signout", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
 ];
 
-// Manager creates a project, a team member joins anonymously via the invite code, and goal status stays manager-only.
+// The PRD planning flow end to end: a manager and an anonymously joined member set up a project, tune definitions,
+// assess and lock, create, assign and rank goals, track progress, discuss, close a goal and open every project page.
 function planningFlowSteps() {
   const state = {};
+  const p = () => `/api/projects/${state.projectId}`;
   // Report the JSON body in place of a redirect location so failures are self-explanatory.
-  const check = (fn) => async () => {
-    const { status, data } = await fn();
-    return { status, location: JSON.stringify(data ?? "").slice(0, 200) };
-  };
+  // An optional predicate turns a wrong body into a failure (status 0) even when the status code matched.
+  const check =
+    (fn, predicate, why = "unexpected response body") =>
+    async () => {
+      let res;
+      try {
+        res = await fn();
+      } catch (error) {
+        return { status: 0, location: `threw: ${error.message}` };
+      }
+      const body = JSON.stringify(res.data ?? "").slice(0, 200);
+      if (predicate && !predicate(res.data)) return { status: 0, location: `${why}: ${body}` };
+      return { status: res.status, location: body };
+    };
+  const entries = () => state.assessment?.entries ?? [];
+  const goal = (id) => `${p()}/goals/${id}`;
+
   return [
     [
       "manager creates project",
@@ -99,14 +121,14 @@ function planningFlowSteps() {
       "manager sees invite code",
       check(async () => {
         const res = await api(managerJar, "/api/projects");
-        state.code = res.data?.find?.((p) => p.id === state.projectId)?.invite_code;
+        state.code = res.data?.find?.((project) => project.id === state.projectId)?.invite_code;
         return res;
       }),
       { status: 200 },
     ],
     [
       "signed-out visitor cannot read goals",
-      check(() => api(memberJar, `/api/projects/${state.projectId}/goals/00000000-0000-4000-8000-000000000000`)),
+      check(() => api(memberJar, `${p()}/goals/00000000-0000-4000-8000-000000000000`)),
       { status: 401 },
     ],
     [
@@ -115,38 +137,213 @@ function planningFlowSteps() {
       { status: 200 },
     ],
     ["member opens project page", () => request(`/p/${state.projectId}`, { cookies: memberJar }), { status: 200 }],
+
+    // Level definitions: shared edit with preserved history (FR-003, FR-004).
+    [
+      "member lists level definitions",
+      check(
+        async () => {
+          const res = await api(memberJar, `${p()}/definitions`);
+          state.definition = res.data?.find?.((d) => d.category === "quality" && d.level === 1);
+          return res;
+        },
+        (data) => Array.isArray(data) && data.length === 30 && state.definition,
+        "expected 30 definitions incl. quality level 1",
+      ),
+      { status: 200 },
+    ],
+    [
+      "member edits a level definition",
+      check(() =>
+        api(memberJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", { body: "Light, not written process" }),
+      ),
+      { status: 200 },
+    ],
+    [
+      "definition history keeps both versions",
+      check(
+        () => api(managerJar, `${p()}/definitions/${state.definition?.id}/versions`),
+        (data) => Array.isArray(data) && data.length >= 2 && data[0]?.body === "Light, not written process",
+        "expected >= 2 versions, newest first",
+      ),
+      { status: 200 },
+    ],
+
+    // Assessment: current and target state for all six categories, then a manager-only lock (FR-005, FR-006).
+    [
+      "member reads draft assessment",
+      check(
+        async () => {
+          const res = await api(memberJar, `${p()}/assessment`);
+          state.assessment = res.data?.draft;
+          return res;
+        },
+        () => entries().length === 6,
+        "expected a draft with 6 entries",
+      ),
+      { status: 200 },
+    ],
+    [
+      "member assesses current and target state for every category",
+      check(async () => {
+        if (entries().length === 0) return { status: 0, data: "no draft entries" };
+        for (const entry of entries()) {
+          const res = await api(memberJar, `${p()}/assessment/entries/${entry.id}`, "PATCH", {
+            currentLevel: 3,
+            currentExplanation: "Documented but inconsistently enforced",
+            targetLevel: 4,
+            targetDescription: "Documented, consistently enforced, automated checks",
+          });
+          if (res.status !== 200) return res;
+        }
+        return { status: 200, data: `${entries().length} entries updated` };
+      }),
+      { status: 200 },
+    ],
+    [
+      "member cannot lock the assessment",
+      check(() => api(memberJar, `${p()}/assessment/lock`, "POST", { assessmentId: state.assessment?.id })),
+      { status: 403 },
+    ],
+    [
+      "manager locks the assessment",
+      check(
+        () => api(managerJar, `${p()}/assessment/lock`, "POST", { assessmentId: state.assessment?.id }),
+        (data) => typeof data?.nextDraftId === "string",
+        "expected the next draft id",
+      ),
+      { status: 200 },
+    ],
+    [
+      "locked assessment cannot be edited",
+      check(() => api(memberJar, `${p()}/assessment/entries/${entries()[0]?.id}`, "PATCH", { currentLevel: 5 })),
+      { status: 403 },
+    ],
+
+    // Goals: SMART goals with an owner, ranked globally by the manager only (FR-007, FR-008, FR-009).
     [
       "member creates goal",
       check(async () => {
-        const res = await api(memberJar, `/api/projects/${state.projectId}/goals`, "POST", {
+        const res = await api(memberJar, `${p()}/goals`, "POST", {
           category: "quality",
           title: "Automate PR checks",
           successMetric: "100% of PRs",
         });
         state.goalId = res.data?.id;
+        state.memberId = res.data?.created_by;
         return res;
       }),
       { status: 201 },
     ],
     [
-      "member cannot change goal status",
-      check(() =>
-        api(memberJar, `/api/projects/${state.projectId}/goals/${state.goalId}/status`, "PUT", { status: "completed" }),
+      "member creates a second goal in another category",
+      check(async () => {
+        const res = await api(memberJar, `${p()}/goals`, "POST", {
+          category: "people",
+          title: "Run quarterly skills reviews",
+          successMetric: "4 reviews held",
+        });
+        state.secondGoalId = res.data?.id;
+        return res;
+      }),
+      { status: 201 },
+    ],
+    [
+      "member takes ownership of a goal",
+      check(
+        () => api(memberJar, goal(state.goalId), "PATCH", { ownerId: state.memberId }),
+        (data) => data?.owner_id === state.memberId,
+        "owner not set",
       ),
+      { status: 200 },
+    ],
+    [
+      "member cannot re-rank goals",
+      check(() => api(memberJar, `${p()}/goals/order`, "PUT", { goalIds: [state.secondGoalId, state.goalId] })),
+      { status: 403 },
+    ],
+    [
+      "manager re-ranks goals",
+      check(() => api(managerJar, `${p()}/goals/order`, "PUT", { goalIds: [state.secondGoalId, state.goalId] })),
+      { status: 200 },
+    ],
+    [
+      "everyone sees the new ranking",
+      check(
+        () => api(memberJar, `${p()}/goals`),
+        (data) => Array.isArray(data) && data.map((g) => g.id).join() === [state.secondGoalId, state.goalId].join(),
+        "goal order does not match the manager's ranking",
+      ),
+      { status: 200 },
+    ],
+
+    // Progress and discussion (FR-010, FR-011).
+    [
+      "progress without a number is rejected",
+      check(() => api(memberJar, `${goal(state.goalId)}/progress`, "POST", { note: "going well" })),
+      { status: 400 },
+    ],
+    [
+      "member records objective progress",
+      check(() =>
+        api(memberJar, `${goal(state.goalId)}/progress`, "POST", { percentComplete: 60, note: "3 of 5 services" }),
+      ),
+      { status: 201 },
+    ],
+    [
+      "member comments on a goal",
+      check(async () => {
+        const res = await api(memberJar, `${goal(state.goalId)}/comments`, "POST", {
+          body: "Blocked by infrastructure team approval",
+        });
+        state.commentId = res.data?.id;
+        return res;
+      }),
+      { status: 201 },
+    ],
+    [
+      "manager replies in the thread",
+      check(() =>
+        api(managerJar, `${goal(state.goalId)}/comments`, "POST", { body: "On it", parentId: state.commentId }),
+      ),
+      { status: 201 },
+    ],
+    [
+      "goal detail shows progress and the thread",
+      check(
+        () => api(managerJar, goal(state.goalId)),
+        (data) => data?.progress?.length === 1 && data?.comments?.length === 2,
+        "expected 1 progress update and 2 comments",
+      ),
+      { status: 200 },
+    ],
+
+    // Manager-only status (FR-012).
+    [
+      "member cannot change goal status",
+      check(() => api(memberJar, `${goal(state.goalId)}/status`, "PUT", { status: "completed" })),
       { status: 403 },
     ],
     [
       "manager changes goal status",
-      check(() =>
-        api(managerJar, `/api/projects/${state.projectId}/goals/${state.goalId}/status`, "PUT", {
-          status: "completed",
-        }),
-      ),
+      check(() => api(managerJar, `${goal(state.goalId)}/status`, "PUT", { status: "completed" })),
       { status: 200 },
     ],
+
+    // Every project page renders for the manager (FR-013, FR-014).
+    ...[
+      ["summary", () => ""],
+      ["assessment", () => "/assessment"],
+      ["goals", () => "/goals"],
+      ["goal detail", () => `/goals/${state.goalId}`],
+      ["report", () => "/report"],
+    ].map(([page, suffix]) => [
+      `manager opens the ${page} page`,
+      () => request(`/p/${state.projectId}${suffix()}`),
+      { status: 200 },
+    ]),
   ];
 }
-
 let failed = 0;
 for (const [name, run, expected] of steps) {
   const actual = await run();
