@@ -229,22 +229,22 @@ No schema or data migration. One-time manual setup on production: test manager a
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Unit and schema tests pass: `npm run test:run`
-- [ ] 1.4 CI `smoke` job passes on the pushed branch with every new step reported as PASS
+- [x] 1.1 Lint passes: `npm run lint` — 6018221
+- [x] 1.2 Type check passes: `npx astro check` — 6018221
+- [x] 1.3 Unit and schema tests pass: `npm run test:run` — 6018221
+- [x] 1.4 CI `smoke` job passes on the pushed branch with every new step reported as PASS — 6018221
 
 #### Manual
 
-- [ ] 1.5 Smoke log in CI lists all planning steps (definitions, assessment, lock, goals, ranking, progress, comments, status, pages) in order
+- [x] 1.5 Smoke log in CI lists all planning steps (definitions, assessment, lock, goals, ranking, progress, comments, status, pages) in order — 6018221
 
 ### Phase 2: Production mode
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
+- [x] 2.1 Lint passes: `npm run lint`
 - [ ] 2.2 CI `smoke` job (CI mode) still passes unchanged
-- [ ] 2.3 Production mode without its env vars exits 1 with a message naming the missing variables
+- [x] 2.3 Production mode without its env vars exits 1 with a message naming the missing variables
 
 #### Manual
 

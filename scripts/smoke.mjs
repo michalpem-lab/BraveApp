@@ -1,9 +1,28 @@
 // Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow still work together.
 // Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
+//
+// SMOKE_MODE=ci (default) signs up a fresh manager and builds a throwaway project, including a one-way lock.
+// SMOKE_MODE=production signs in a pre-confirmed test manager and works inside one dedicated test project:
+// it never locks, removes leftover goals first, and restores what it changed so the project stays reusable.
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
-const email = `smoke-${Date.now()}@example.com`;
-const password = "Smoke-Test-Passw0rd!";
+const MODE = process.env.SMOKE_MODE ?? "ci";
+const PRODUCTION = MODE === "production";
+
+if (!["ci", "production"].includes(MODE)) {
+  console.error(`Unknown SMOKE_MODE "${MODE}" (expected "ci" or "production")`);
+  process.exit(1);
+}
+if (PRODUCTION) {
+  const missing = ["SMOKE_MANAGER_EMAIL", "SMOKE_MANAGER_PASSWORD", "SMOKE_PROJECT_ID"].filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.error(`SMOKE_MODE=production needs ${missing.join(", ")}`);
+    process.exit(1);
+  }
+}
+
+const email = PRODUCTION ? process.env.SMOKE_MANAGER_EMAIL : `smoke-${Date.now()}@example.com`;
+const password = PRODUCTION ? process.env.SMOKE_MANAGER_PASSWORD : "Smoke-Test-Passw0rd!";
 const managerJar = new Map();
 const memberJar = new Map();
 const jar = managerJar;
@@ -63,11 +82,15 @@ async function api(cookies, path, method = "GET", body) {
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
-  [
-    "signup creates account and signs in (local Supabase has email confirmation off)",
-    () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
-    { status: 302, location: "/dashboard" },
-  ],
+  ...(PRODUCTION
+    ? []
+    : [
+        [
+          "signup creates account and signs in (local Supabase has email confirmation off)",
+          () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
+          { status: 302, location: "/dashboard" },
+        ],
+      ]),
   [
     "signin rejects wrong password",
     () => request("/api/auth/signin", { method: "POST", form: { email, password: "wrong" } }),
@@ -85,9 +108,10 @@ const steps = [
 ];
 
 // The PRD planning flow end to end: a manager and an anonymously joined member set up a project, tune definitions,
-// assess and lock, create, assign and rank goals, track progress, discuss, close a goal and open every project page.
+// assess (and in CI lock), create, assign and rank goals, track progress, discuss, close a goal and open every page.
 function planningFlowSteps() {
-  const state = {};
+  const state = { projectId: PRODUCTION ? process.env.SMOKE_PROJECT_ID : undefined };
+  const editedBody = `Smoke check ${Date.now()}: light, not written process`;
   const p = () => `/api/projects/${state.projectId}`;
   // Report the JSON body in place of a redirect location so failures are self-explanatory.
   // An optional predicate turns a wrong body into a failure (status 0) even when the status code matched.
@@ -108,15 +132,34 @@ function planningFlowSteps() {
   const goal = (id) => `${p()}/goals/${id}`;
 
   return [
-    [
-      "manager creates project",
-      check(async () => {
-        const res = await api(managerJar, "/api/projects", "POST", { name: "Smoke", year: 2027, managerName: "Mia" });
-        state.projectId = res.data?.id;
-        return res;
-      }),
-      { status: 201 },
-    ],
+    PRODUCTION
+      ? [
+          // Earlier failed runs may leave goals behind; re-ranking must list every goal, so start from none.
+          "manager removes leftover goals from the test project",
+          check(async () => {
+            const res = await api(managerJar, `${p()}/goals`);
+            if (res.status !== 200) return res;
+            for (const leftover of res.data) {
+              const del = await api(managerJar, goal(leftover.id), "DELETE");
+              if (del.status !== 200) return del;
+            }
+            return { status: 200, data: `${res.data.length} leftover goal(s) removed` };
+          }),
+          { status: 200 },
+        ]
+      : [
+          "manager creates project",
+          check(async () => {
+            const res = await api(managerJar, "/api/projects", "POST", {
+              name: "Smoke",
+              year: 2027,
+              managerName: "Mia",
+            });
+            state.projectId = res.data?.id;
+            return res;
+          }),
+          { status: 201 },
+        ],
     [
       "manager sees invite code",
       check(async () => {
@@ -145,6 +188,10 @@ function planningFlowSteps() {
         async () => {
           const res = await api(memberJar, `${p()}/definitions`);
           state.definition = res.data?.find?.((d) => d.category === "quality" && d.level === 1);
+          // A run that died before restoring leaves smoke text behind; fall back to the seeded wording.
+          state.originalBody = state.definition?.body?.startsWith("Smoke check")
+            ? "Initial: no defined Quality practices; outcomes depend on individual effort."
+            : state.definition?.body;
           return res;
         },
         (data) => Array.isArray(data) && data.length === 30 && state.definition,
@@ -154,16 +201,14 @@ function planningFlowSteps() {
     ],
     [
       "member edits a level definition",
-      check(() =>
-        api(memberJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", { body: "Light, not written process" }),
-      ),
+      check(() => api(memberJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", { body: editedBody })),
       { status: 200 },
     ],
     [
       "definition history keeps both versions",
       check(
         () => api(managerJar, `${p()}/definitions/${state.definition?.id}/versions`),
-        (data) => Array.isArray(data) && data.length >= 2 && data[0]?.body === "Light, not written process",
+        (data) => Array.isArray(data) && data.length >= 2 && data[0]?.body === editedBody,
         "expected >= 2 versions, newest first",
       ),
       { status: 200 },
@@ -205,20 +250,25 @@ function planningFlowSteps() {
       check(() => api(memberJar, `${p()}/assessment/lock`, "POST", { assessmentId: state.assessment?.id })),
       { status: 403 },
     ],
-    [
-      "manager locks the assessment",
-      check(
-        () => api(managerJar, `${p()}/assessment/lock`, "POST", { assessmentId: state.assessment?.id }),
-        (data) => typeof data?.nextDraftId === "string",
-        "expected the next draft id",
-      ),
-      { status: 200 },
-    ],
-    [
-      "locked assessment cannot be edited",
-      check(() => api(memberJar, `${p()}/assessment/entries/${entries()[0]?.id}`, "PATCH", { currentLevel: 5 })),
-      { status: 403 },
-    ],
+    // Locking is one-way, so it only runs against the throwaway CI project.
+    ...(PRODUCTION
+      ? []
+      : [
+          [
+            "manager locks the assessment",
+            check(
+              () => api(managerJar, `${p()}/assessment/lock`, "POST", { assessmentId: state.assessment?.id }),
+              (data) => typeof data?.nextDraftId === "string",
+              "expected the next draft id",
+            ),
+            { status: 200 },
+          ],
+          [
+            "locked assessment cannot be edited",
+            check(() => api(memberJar, `${p()}/assessment/entries/${entries()[0]?.id}`, "PATCH", { currentLevel: 5 })),
+            { status: 403 },
+          ],
+        ]),
 
     // Goals: SMART goals with an owner, ranked globally by the manager only (FR-007, FR-008, FR-009).
     [
@@ -342,11 +392,44 @@ function planningFlowSteps() {
       () => request(`/p/${state.projectId}${suffix()}`),
       { status: 200 },
     ]),
+
+    // Leave the shared test project as it was; these run even after earlier failures and skip what never got created.
+    ...(PRODUCTION
+      ? [
+          [
+            "manager restores the edited definition",
+            check(() =>
+              state.definition && state.originalBody
+                ? api(managerJar, `${p()}/definitions/${state.definition.id}`, "PATCH", { body: state.originalBody })
+                : { status: 200, data: "nothing to restore" },
+            ),
+            { status: 200 },
+          ],
+          [
+            "manager deletes the goals created by this run",
+            check(async () => {
+              for (const id of [state.goalId, state.secondGoalId].filter(Boolean)) {
+                const res = await api(managerJar, goal(id), "DELETE");
+                if (res.status !== 200) return res;
+              }
+              return { status: 200, data: "cleaned up" };
+            }),
+            { status: 200 },
+          ],
+        ]
+      : []),
   ];
 }
+
 let failed = 0;
 for (const [name, run, expected] of steps) {
-  const actual = await run();
+  let actual;
+  try {
+    actual = await run();
+  } catch (error) {
+    // A network error must not abort the run: later steps include production cleanup.
+    actual = { status: 0, location: `threw: ${error.message}` };
+  }
   const ok =
     actual.status === expected.status &&
     (expected.location === undefined || actual.location.startsWith(expected.location));

@@ -6,7 +6,7 @@ This file holds architecture and environment detail. Rules, commands, and conven
 
 - `npm run preview`: preview the production build.
 - `npm run format`: Prettier (with prettier-plugin-astro and prettier-plugin-tailwindcss).
-- `npm run smoke`: runs `scripts/smoke.mjs` against `BASE_URL` (default `http://localhost:4321`). Run it after dependency upgrades; CI runs it against the production preview with a local Supabase.
+- `npm run smoke`: runs `scripts/smoke.mjs` against `BASE_URL` (default `http://localhost:4321`). Run it after dependency upgrades; CI runs it against the production preview with a local Supabase. `SMOKE_MODE=production` (with `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD`, `SMOKE_PROJECT_ID`) signs in a confirmed test manager and runs the flow inside that one dedicated test project, without locking, deleting its goals afterwards; never point it at a real team's project.
 
 ## Architecture
 
