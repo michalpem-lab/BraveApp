@@ -17,8 +17,8 @@ jobs:
           cache: npm
       - name: Set npm authentication
         run: |
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth "${{ secrets.NPM_CURATION_AUTH }}"
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:email "ci@example.com"
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth=${{ secrets.NPM_CURATION_AUTH }}" >> ~/.npmrc
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:always-auth=true" >> ~/.npmrc
       - run: npm ci
       - run: npx astro sync
       - run: npm run lint
@@ -42,8 +42,8 @@ jobs:
           version: latest
       - name: Set npm authentication
         run: |
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth "${{ secrets.NPM_CURATION_AUTH }}"
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:email "ci@example.com"
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth=${{ secrets.NPM_CURATION_AUTH }}" >> ~/.npmrc
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:always-auth=true" >> ~/.npmrc
       - run: npm ci
       - name: Start local Supabase
         run: |
@@ -92,8 +92,8 @@ jobs:
       - if: steps.token.outputs.ready == 'true'
         name: Set npm authentication
         run: |
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth "${{ secrets.NPM_CURATION_AUTH }}"
-          npm config set //curation.motorolasolutions.com/artifactory/api/npm/public-npm/:email "ci@example.com"
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_auth=${{ secrets.NPM_CURATION_AUTH }}" >> ~/.npmrc
+          echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:always-auth=true" >> ~/.npmrc
       - if: steps.token.outputs.ready == 'true'
         run: npm ci
       - if: steps.token.outputs.ready == 'true'
