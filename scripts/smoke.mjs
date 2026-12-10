@@ -461,6 +461,11 @@ function planningFlowSteps() {
       { status: 200 },
     ],
     [
+      "member cannot reset links",
+      check(() => api(secondDeviceJar, `${p()}/members/${state.entryId}/link`, "POST")),
+      { status: 403 },
+    ],
+    [
       "manager resets the personal link",
       check(
         async () => {
@@ -478,11 +483,6 @@ function planningFlowSteps() {
       "old personal link stops working",
       check(() => api(new Map(), "/api/join", "POST", { code: state.oldCode })),
       { status: 404 },
-    ],
-    [
-      "member cannot reset links",
-      check(() => api(secondDeviceJar, `${p()}/members/${state.entryId}/link`, "POST")),
-      { status: 403 },
     ],
 
     // Leave the shared test project as it was; these run even after earlier failures and skip what never got created.
