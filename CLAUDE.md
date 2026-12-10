@@ -37,6 +37,7 @@ Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members`
 - Node.js v26.13.0 (see `.nvmrc`)
 - Env vars: `SUPABASE_URL`, `SUPABASE_KEY`, optional `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` (Realtime; without them islands poll). Copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev; `.dev.vars` is gitignored.
 - Deploy: `npm run deploy` (build + `wrangler deploy`); CI auto-deploys `master` when the `CLOUDFLARE_API_TOKEN` secret is set. Live URL: https://braveapp.teamgoals.workers.dev
+- Post-deploy check: after each deploy CI runs `SMOKE_MODE=production npm run smoke` against the live URL; if it fails twice it runs `wrangler rollback` and the run goes red. It is skipped with a warning unless the GitHub secrets `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD` (a manager account with confirmed email) and `SMOKE_PROJECT_ID` (a project that account manages, used only for this check) are set.
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
 ## Zestaw narzędzi AI 10xDevs — Moduł 2, Lekcja 1

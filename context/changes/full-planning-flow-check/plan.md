@@ -242,21 +242,21 @@ No schema or data migration. One-time manual setup on production: test manager a
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 CI `smoke` job (CI mode) still passes unchanged
-- [x] 2.3 Production mode without its env vars exits 1 with a message naming the missing variables
+- [x] 2.1 Lint passes: `npm run lint` — 6cae609
+- [x] 2.2 CI `smoke` job (CI mode) still passes unchanged — 6cae609
+- [x] 2.3 Production mode without its env vars exits 1 with a message naming the missing variables — 6cae609
 
 #### Manual
 
-- [ ] 2.4 Production mode passes against the live site with the test manager credentials and project id
-- [ ] 2.5 Afterwards the test project has no goals and its Quality level 1 definition shows the original text
+- [x] 2.4 Production mode passes against the live site with the test manager credentials and project id — 6cae609
+- [x] 2.5 Afterwards the test project has no goals and its Quality level 1 definition shows the original text — 6cae609
 
 ### Phase 3: Post-deploy check and rollback
 
 #### Automated
 
 - [ ] 3.1 Full pipeline passes on `master` with the deploy log showing the production run passing
-- [ ] 3.2 Lint passes: `npm run lint`
+- [x] 3.2 Lint passes: `npm run lint`
 
 #### Manual
 
