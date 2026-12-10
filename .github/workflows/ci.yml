@@ -69,6 +69,8 @@ jobs:
     needs: [ci, smoke]
     runs-on: ubuntu-latest
     concurrency: production
+    env:
+      PRODUCTION_URL: https://braveapp.teamgoals.workers.dev
     steps:
       - name: Check Cloudflare token
         id: token
@@ -100,3 +102,37 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_KEY }}
+      # Post-deploy check: the full planning flow against the live site inside the dedicated test project.
+      - if: steps.token.outputs.ready == 'true'
+        name: Check smoke secrets
+        id: smoke
+        env:
+          SMOKE_MANAGER_EMAIL: ${{ secrets.SMOKE_MANAGER_EMAIL }}
+          SMOKE_MANAGER_PASSWORD: ${{ secrets.SMOKE_MANAGER_PASSWORD }}
+          SMOKE_PROJECT_ID: ${{ secrets.SMOKE_PROJECT_ID }}
+        run: |
+          if [ -z "$SMOKE_MANAGER_EMAIL" ] || [ -z "$SMOKE_MANAGER_PASSWORD" ] || [ -z "$SMOKE_PROJECT_ID" ]; then
+            echo "::warning::SMOKE_MANAGER_EMAIL, SMOKE_MANAGER_PASSWORD or SMOKE_PROJECT_ID is not set; skipping the post-deploy check."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A failed check is retried once (network blips), then the Worker is rolled back and the run fails.
+      - if: steps.token.outputs.ready == 'true' && steps.smoke.outputs.ready == 'true'
+        name: Verify production (rollback on failure)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SMOKE_MODE: production
+          SMOKE_MANAGER_EMAIL: ${{ secrets.SMOKE_MANAGER_EMAIL }}
+          SMOKE_MANAGER_PASSWORD: ${{ secrets.SMOKE_MANAGER_PASSWORD }}
+          SMOKE_PROJECT_ID: ${{ secrets.SMOKE_PROJECT_ID }}
+        run: |
+          export BASE_URL="$PRODUCTION_URL"
+          for i in $(seq 1 60); do curl -sf -o /dev/null "$PRODUCTION_URL/" && break; sleep 2; done
+          if npm run smoke; then exit 0; fi
+          echo "::warning::Post-deploy check failed; retrying once in 15s."
+          sleep 15
+          if npm run smoke; then exit 0; fi
+          echo "::error::Post-deploy check failed twice; rolling back to the previous Worker version."
+          npx wrangler rollback -y -m "Post-deploy smoke failed for ${GITHUB_SHA::7}"
+          exit 1
