@@ -38,7 +38,8 @@ jobs:
           cache: npm
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: "latest" needs a GitHub API lookup (rate-limited) and new majors can break config.toml.
+          version: 3.5.0
       - name: Set npm authentication
         run: |
           echo "//curation.motorolasolutions.com/artifactory/api/npm/public-npm/:_authToken=${{ secrets.NPM_CURATION_AUTH }}" >> ~/.npmrc
