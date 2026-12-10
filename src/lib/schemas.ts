@@ -4,10 +4,13 @@ import { CATEGORIES, GOAL_STATUSES } from "@/lib/domain";
 const trimmed = (max: number) => z.string().trim().max(max);
 const level = z.number().int().min(1).max(5);
 
+const personName = trimmed(60).min(1, "Names cannot be empty");
+
 export const createProjectSchema = z.object({
   name: trimmed(120).min(1, "Project name is required"),
   year: z.coerce.number().int().min(2000).max(2100),
   managerName: trimmed(60).min(1, "Your name is required"),
+  members: z.array(personName).max(50, "Add at most 50 people").default([]),
 });
 
 export const joinProjectSchema = z.object({
@@ -15,6 +18,14 @@ export const joinProjectSchema = z.object({
     .string()
     .trim()
     .regex(/^[a-f0-9]{32}$/, "Invalid personal link"),
+});
+
+export const addMembersSchema = z.object({
+  names: z.array(personName).min(1, "Add at least one name").max(50, "Add at most 50 people"),
+});
+
+export const renameMemberSchema = z.object({
+  displayName: personName,
 });
 
 export const updateDefinitionSchema = z.object({

@@ -295,21 +295,21 @@ Roster sizes are small (6–12 people). Name lookups scan a short array per memb
 
 #### Automated
 
-- [x] 1.1 Schema tests (including the new roster cases) pass: `npm run test:run`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 Schema tests (including the new roster cases) pass: `npm run test:run` — 9641719
+- [x] 1.2 Type check passes: `npx astro check` — 9641719
+- [x] 1.3 Lint passes: `npm run lint` — 9641719
 
 #### Manual
 
-- [x] 1.4 Migration reviewed against the sequencing note
+- [x] 1.4 Migration reviewed against the sequencing note — 9641719
 
 ### Phase 2: Server routes and joining
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Type check passes: `npx astro check`
-- [ ] 2.3 Unit and schema tests pass: `npm run test:run`
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Type check passes: `npx astro check`
+- [x] 2.3 Unit and schema tests pass: `npm run test:run`
 - [ ] 2.4 CI `smoke` job passes on the draft PR with every roster step reported as PASS
 
 #### Manual

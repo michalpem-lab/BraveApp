@@ -30,7 +30,11 @@ const email = PRODUCTION ? process.env.SMOKE_MANAGER_EMAIL : `smoke-${Date.now()
 const password = PRODUCTION ? process.env.SMOKE_MANAGER_PASSWORD : "Smoke-Test-Passw0rd!";
 const managerJar = new Map();
 const memberJar = new Map();
+// The same team member opening their personal link on a second device.
+const secondDeviceJar = new Map();
 const jar = managerJar;
+// Production reuses one roster entry every run so the shared test project does not grow.
+const MEMBER_NAME = PRODUCTION ? "Smoke member" : "Tom";
 
 function cookieHeader(cookies = jar) {
   return [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
@@ -155,26 +159,56 @@ function planningFlowSteps() {
           { setup: true },
         ]
       : [
-          "manager creates project",
+          "manager creates project with a team list",
           check(async () => {
             const res = await api(managerJar, "/api/projects", "POST", {
               name: "Smoke",
               year: 2027,
               managerName: "Mia",
+              members: [MEMBER_NAME],
             });
             state.projectId = res.data?.id;
             return res;
           }),
           { status: 201 },
         ],
+    ...(PRODUCTION
+      ? [
+          [
+            // Earlier deploys joined as new people (before personal links) or left extra entries; keep only one.
+            "manager prepares the smoke member entry",
+            check(async () => {
+              const res = await api(managerJar, `${p()}/members`);
+              if (res.status !== 200) return res;
+              const extras = res.data.filter((m) => m.role === "member" && m.displayName !== MEMBER_NAME);
+              for (const extra of extras) {
+                const del = await api(managerJar, `${p()}/members/${extra.id}`, "DELETE");
+                if (del.status !== 200) return del;
+              }
+              if (!res.data.some((m) => m.displayName === MEMBER_NAME)) {
+                const add = await api(managerJar, `${p()}/members`, "POST", { names: [MEMBER_NAME] });
+                if (add.status !== 201) return add;
+              }
+              return { status: 200, data: `${extras.length} old entr${extras.length === 1 ? "y" : "ies"} removed` };
+            }),
+            { status: 200 },
+          ],
+        ]
+      : []),
     [
-      "manager sees invite code",
-      check(async () => {
-        const res = await api(managerJar, "/api/projects");
-        state.code = res.data?.find?.((project) => project.id === state.projectId)?.invite_code;
-        // The invite code is an access credential; keep it out of CI logs.
-        return { status: res.status, data: state.code ? "invite code found" : "invite code missing" };
-      }),
+      "manager reads the team list with personal links",
+      check(
+        async () => {
+          const res = await api(managerJar, `${p()}/members`);
+          const entry = res.data?.find?.((m) => m.displayName === MEMBER_NAME);
+          state.entryId = entry?.id;
+          state.code = entry?.code;
+          // Personal codes are access credentials; keep them out of CI logs.
+          return { status: res.status, data: entry ? `${MEMBER_NAME}: not joined=${!entry.joined}` : "entry missing" };
+        },
+        () => Boolean(state.entryId && state.code),
+        "expected an entry with a personal link",
+      ),
       { status: 200 },
     ],
     [
@@ -183,11 +217,17 @@ function planningFlowSteps() {
       { status: 401 },
     ],
     [
-      "member joins anonymously",
-      check(() => api(memberJar, "/api/join", "POST", { code: state.code, displayName: "Tom" })),
+      "unknown personal link is rejected",
+      check(() => api(new Map(), "/api/join", "POST", { code: "0".repeat(32) })),
+      { status: 404 },
+    ],
+    [
+      "member joins with their personal link",
+      check(() => api(memberJar, "/api/join", "POST", { code: state.code })),
       { status: 200 },
     ],
     ["member opens project page", () => request(`/p/${state.projectId}`, { cookies: memberJar }), { status: 200 }],
+    ["member cannot read the team list", check(() => api(memberJar, `${p()}/members`)), { status: 403 }],
 
     // Level definitions: shared edit with preserved history (FR-003, FR-004).
     [
@@ -288,7 +328,6 @@ function planningFlowSteps() {
           successMetric: "100% of PRs",
         });
         state.goalId = res.data?.id;
-        state.memberId = res.data?.created_by;
         return res;
       }),
       { status: 201 },
@@ -309,8 +348,8 @@ function planningFlowSteps() {
     [
       "member takes ownership of a goal",
       check(
-        () => api(memberJar, goal(state.goalId), "PATCH", { ownerId: state.memberId }),
-        (data) => data?.owner_id === state.memberId,
+        () => api(memberJar, goal(state.goalId), "PATCH", { ownerId: state.entryId }),
+        (data) => data?.owner_member_id === state.entryId,
         "owner not set",
       ),
       { status: 200 },
@@ -400,6 +439,51 @@ function planningFlowSteps() {
       () => request(`/p/${state.projectId}${suffix()}`),
       { status: 200 },
     ]),
+
+    // Personal links: one device at a time, and the manager can revoke a link (Access Control).
+    [
+      "personal link signs in on a second device",
+      check(() => api(secondDeviceJar, "/api/join", "POST", { code: state.code })),
+      { status: 200 },
+    ],
+    [
+      "first device is signed out of the project",
+      () => request(`/p/${state.projectId}`, { cookies: memberJar }),
+      { status: 404 },
+    ],
+    [
+      "second device sees the member's earlier goal",
+      check(
+        () => api(secondDeviceJar, goal(state.goalId)),
+        (data) => data?.goal?.owner_member_id === state.entryId,
+        "goal or owner missing on the new device",
+      ),
+      { status: 200 },
+    ],
+    [
+      "manager resets the personal link",
+      check(
+        async () => {
+          const res = await api(managerJar, `${p()}/members/${state.entryId}/link`, "POST");
+          state.oldCode = state.code;
+          state.code = res.data?.code;
+          return { status: res.status, data: "link reset" };
+        },
+        () => typeof state.code === "string" && state.code !== state.oldCode,
+        "expected a new code",
+      ),
+      { status: 200 },
+    ],
+    [
+      "old personal link stops working",
+      check(() => api(new Map(), "/api/join", "POST", { code: state.oldCode })),
+      { status: 404 },
+    ],
+    [
+      "member cannot reset links",
+      check(() => api(secondDeviceJar, `${p()}/members/${state.entryId}/link`, "POST")),
+      { status: 403 },
+    ],
 
     // Leave the shared test project as it was; these run even after earlier failures and skip what never got created.
     ...(PRODUCTION
