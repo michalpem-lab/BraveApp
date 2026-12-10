@@ -1,8 +1,10 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
+import TeamPanel from "@/components/project/TeamPanel";
 import { categoryTargets, loadProjectPage, notFound } from "@/lib/page";
 import { getAssessmentState } from "@/lib/services/assessments";
 import { listGoals } from "@/lib/services/goals";
+import { listRoster } from "@/lib/services/members";
 import { CATEGORIES, CATEGORY_LABELS, GOAL_STATUS_LABELS, GOAL_STATUS_STYLES } from "@/lib/domain";
 import { activeMembers, formatProgress, ownerName, progressPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -10,9 +12,11 @@ import { cn } from "@/lib/utils";
 const page = await loadProjectPage(Astro);
 if (!page) return notFound();
 const { supabase, ctx } = page;
-const [assessment, goals] = await Promise.all([
+const [assessment, goals, roster] = await Promise.all([
   getAssessmentState(supabase, ctx.project.id),
   listGoals(supabase, ctx.project.id),
+  // Personal links are the manager's only; members get the plain team list below.
+  ctx.isManager ? listRoster(supabase, ctx.project.id) : Promise.resolve(null),
 ]);
 const targets = categoryTargets(assessment.draft?.entries ?? []);
 const active = goals.filter((g) => g.status === "active").length;
@@ -117,15 +121,23 @@ const completed = goals.filter((g) => g.status === "completed").length;
 
     <aside class="space-y-6">
       <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
-        <h2 class="mb-2 font-semibold">Team ({activeMembers(ctx.members).length})</h2>
-        <ul class="space-y-1 text-sm">
-          {activeMembers(ctx.members).map((m) => (
-            <li class="flex justify-between">
-              <span>{m.display_name}</span>
-              {m.role === "manager" && <span class="text-xs text-indigo-700">manager</span>}
-            </li>
-          ))}
-        </ul>
+        {roster ? (
+          <TeamPanel projectId={ctx.project.id} origin={Astro.url.origin} initialRoster={roster} client:load />
+        ) : (
+          <>
+            <h2 class="mb-2 font-semibold">Team ({activeMembers(ctx.members).length})</h2>
+            <ul class="space-y-1 text-sm">
+              {activeMembers(ctx.members).map((m) => (
+                <li class="flex justify-between">
+                  <span>{m.display_name}</span>
+                  <span class="text-xs text-slate-500">
+                    {m.role === "manager" ? "manager" : m.user_id ? "Joined" : "Not joined yet"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     </aside>
   </div>

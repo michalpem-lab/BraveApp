@@ -8,12 +8,14 @@ export default function NewProjectForm({ defaultYear }: { defaultYear: number })
   const [name, setName] = useState("");
   const [year, setYear] = useState(String(defaultYear));
   const [managerName, setManagerName] = useState("");
+  const [team, setTeam] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   async function submit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    const parsed = createProjectSchema.safeParse({ name, year, managerName });
+    const members = team.split("\n").filter((line) => line.trim() !== "");
+    const parsed = createProjectSchema.safeParse({ name, year, managerName, members });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Invalid input");
       return;
@@ -70,6 +72,21 @@ export default function NewProjectForm({ defaultYear }: { defaultYear: number })
           required
         />
       </Field>
+      <Field label="Team members (one name per line, optional)" htmlFor="team">
+        <textarea
+          id="team"
+          className={inputClass}
+          rows={5}
+          value={team}
+          onChange={(e) => {
+            setTeam(e.target.value);
+          }}
+          placeholder={"Ana Kowalska\nBen Nowak"}
+        />
+      </Field>
+      <p className="text-xs text-slate-500">
+        Each person gets a personal link to join. You can add or change people later on the project page.
+      </p>
       <ErrorNote message={error} />
       <Button type="submit" disabled={pending}>
         {pending ? "Creating…" : "Create project"}

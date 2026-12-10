@@ -28,8 +28,8 @@ const canCreate = user !== null && !user.is_anonymous;
   {projects.length === 0 ? (
     <p class="mt-6 rounded-lg border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
       {canCreate
-        ? "No projects yet. Create one and share the invite link with your team."
-        : "You have not joined a project yet. Ask your manager for the invite link."}
+        ? "No projects yet. Create one, list your team, and send each person their personal link."
+        : "You have not joined a project yet. Ask your manager for your personal link."}
     </p>
   ) : (
     <ul class="mt-6 grid gap-3 sm:grid-cols-2">

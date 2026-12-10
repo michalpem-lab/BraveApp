@@ -307,22 +307,22 @@ Roster sizes are small (6–12 people). Name lookups scan a short array per memb
 
 #### Automated
 
-- [x] 2.1 Lint passes: `npm run lint`
-- [x] 2.2 Type check passes: `npx astro check`
-- [x] 2.3 Unit and schema tests pass: `npm run test:run`
-- [ ] 2.4 CI `smoke` job passes on the draft PR with every roster step reported as PASS
+- [x] 2.1 Lint passes: `npm run lint` — d342852
+- [x] 2.2 Type check passes: `npx astro check` — d342852
+- [x] 2.3 Unit and schema tests pass: `npm run test:run` — d342852
+- [x] 2.4 CI `smoke` job passes on the draft PR with every roster step reported as PASS — 9117578
 
 #### Manual
 
-- [ ] 2.5 Production setup step reviewed against the test project's current data
+- [x] 2.5 Production setup step reviewed against the test project's current data — d342852
 
 ### Phase 3: Team screens, release and migration check
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
-- [ ] 3.2 Type check passes: `npx astro check`
-- [ ] 3.3 Unit and schema tests pass: `npm run test:run`
+- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.2 Type check passes: `npx astro check`
+- [x] 3.3 Unit and schema tests pass: `npm run test:run`
 - [ ] 3.4 After merge, the `master` pipeline passes including the post-deploy production check
 
 #### Manual
