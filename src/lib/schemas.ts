@@ -14,8 +14,7 @@ export const joinProjectSchema = z.object({
   code: z
     .string()
     .trim()
-    .regex(/^[a-f0-9]{32}$/, "Invalid invite code"),
-  displayName: trimmed(60).min(1, "Your name is required"),
+    .regex(/^[a-f0-9]{32}$/, "Invalid personal link"),
 });
 
 export const updateDefinitionSchema = z.object({

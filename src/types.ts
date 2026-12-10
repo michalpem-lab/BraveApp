@@ -1,7 +1,10 @@
 import type { Tables } from "@/db/database.types";
 
 export type Project = Tables<"projects">;
-export type Member = Pick<Tables<"project_members">, "user_id" | "display_name" | "role">;
+export type Member = Pick<
+  Tables<"project_members">,
+  "id" | "user_id" | "display_name" | "role" | "previous_user_ids" | "removed_at"
+>;
 export type LevelDefinition = Tables<"level_definitions">;
 export type LevelDefinitionVersion = Tables<"level_definition_versions">;
 export type Assessment = Tables<"assessments">;

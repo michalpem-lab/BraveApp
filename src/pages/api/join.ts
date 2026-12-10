@@ -1,21 +1,22 @@
 import { handler, HttpError, json, parseBody } from "@/lib/api";
 import { createClient } from "@/lib/supabase";
 import { joinProjectSchema } from "@/lib/schemas";
-import { joinProject } from "@/lib/services/projects";
+import { claimMember } from "@/lib/services/projects";
 
 export const prerender = false;
 
-// Team members join without a login form: an anonymous Supabase session is created on first join.
+// Team members join through their personal link without a login form: an anonymous Supabase session is created
+// when the browser has none, then the link's roster entry is bound to that session (one device at a time).
 export const POST = handler(async (context) => {
-  const input = await parseBody(context.request, joinProjectSchema);
+  const { code } = await parseBody(context.request, joinProjectSchema);
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) throw new HttpError(503, "Supabase is not configured");
 
   if (!context.locals.user) {
-    const { error } = await supabase.auth.signInAnonymously({ options: { data: { display_name: input.displayName } } });
+    const { error } = await supabase.auth.signInAnonymously();
     if (error) throw new HttpError(error.status ?? 400, `Could not start a session: ${error.message}`);
   }
 
-  const projectId = await joinProject(supabase, input);
+  const projectId = await claimMember(supabase, code);
   return json({ projectId });
 });

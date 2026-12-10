@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Field, inputClass } from "@/components/project/ui";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/domain";
+import { activeMembers } from "@/lib/format";
 import { createGoalSchema } from "@/lib/schemas";
 import type { CategoryTarget, Member } from "@/types";
 
@@ -92,9 +93,10 @@ export function GoalForm({ members, targets, initial = EMPTY, submitLabel, onSub
             }}
           >
             <option value="">Unassigned</option>
-            {members.map((m) => (
-              <option key={m.user_id} value={m.user_id}>
+            {activeMembers(members).map((m) => (
+              <option key={m.id} value={m.id}>
                 {m.display_name}
+                {m.user_id === null ? " (not joined yet)" : ""}
               </option>
             ))}
           </select>

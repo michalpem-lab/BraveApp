@@ -25,6 +25,8 @@ const SUPABASE_STUB = `
 const MANAGER = "00000000-0000-4000-8000-000000000001";
 const MEMBER = "00000000-0000-4000-8000-000000000002";
 const OUTSIDER = "00000000-0000-4000-8000-000000000003";
+// The same team member signing in again from another device (a new anonymous login).
+const MEMBER_DEVICE2 = "00000000-0000-4000-8000-000000000004";
 
 let db: PGlite;
 
@@ -49,21 +51,38 @@ async function one<T>(sql: string, params: unknown[] = []): Promise<T> {
 
 async function createProject(): Promise<string> {
   const row = await as(MANAGER, () =>
-    one<{ id: string }>("select public.create_project('Team 2027', 2027, 'Mia Manager') as id"),
+    one<{ id: string }>("select public.create_project('Team 2027', 2027, 'Mia Manager', array['Tom Team']) as id"),
   );
-  const { invite_code } = await one<{ invite_code: string }>("select invite_code from public.projects where id = $1", [
-    row.id,
-  ]);
-  await as(MEMBER, () => db.query("select public.join_project($1, 'Tom Team')", [invite_code]), true);
+  const code = await personalCode(row.id, "Tom Team");
+  await as(MEMBER, () => db.query("select public.claim_member($1)", [code]), true);
   return row.id;
 }
 
+// Personal codes are read as the database owner: members cannot see them (covered below).
+async function personalCode(projectId: string, name: string): Promise<string> {
+  const { code } = await one<{ code: string }>(
+    `select i.code from public.member_invites i join public.project_members m on m.id = i.member_id
+     where m.project_id = $1 and m.display_name = $2`,
+    [projectId, name],
+  );
+  return code;
+}
+
+async function memberId(projectId: string, name: string): Promise<string> {
+  const { id } = await one<{ id: string }>(
+    "select id from public.project_members where project_id = $1 and display_name = $2",
+    [projectId, name],
+  );
+  return id;
+}
+
 async function createGoal(projectId: string, title: string): Promise<string> {
+  const owner = await memberId(projectId, "Tom Team");
   const row = await as(MEMBER, () =>
     one<{ id: string }>(
-      `insert into public.goals (project_id, category, title, success_metric, owner_id, status, rank)
+      `insert into public.goals (project_id, category, title, success_metric, owner_member_id, status, rank)
        values ($1, 'quality', $2, '100% of PRs checked', $3, 'completed', 99) returning id`,
-      [projectId, title, MEMBER],
+      [projectId, title, owner],
     ),
   );
   return row.id;
@@ -76,7 +95,12 @@ beforeAll(async () => {
   for (const file of readdirSync(dir).sort()) {
     await db.exec(readFileSync(path.join(dir, file), "utf8"));
   }
-  await db.query("insert into auth.users (id) values ($1), ($2), ($3)", [MANAGER, MEMBER, OUTSIDER]);
+  await db.query("insert into auth.users (id) values ($1), ($2), ($3), ($4)", [
+    MANAGER,
+    MEMBER,
+    OUTSIDER,
+    MEMBER_DEVICE2,
+  ]);
 });
 
 afterAll(async () => {
@@ -114,9 +138,9 @@ describe("project setup and access", () => {
     );
   });
 
-  it("rejects an unknown invite code", async () => {
-    await expect(as(OUTSIDER, () => db.query("select public.join_project('nope', 'Eve')"), true)).rejects.toThrow(
-      /Invalid invite code/,
+  it("rejects an unknown personal link", async () => {
+    await expect(as(OUTSIDER, () => db.query("select public.claim_member('nope')"), true)).rejects.toThrow(
+      /Invalid personal link/,
     );
   });
 
@@ -243,13 +267,15 @@ describe("goals", () => {
     expect(order.rows.map((r) => r.id)).toEqual([b, a]);
   });
 
-  it("rejects an owner who is not a project member", async () => {
+  it("rejects an owner from another project", async () => {
     const projectId = await createProject();
+    const otherProject = await createProject();
+    const foreignOwner = await memberId(otherProject, "Tom Team");
     await expect(
       as(MEMBER, () =>
         db.query(
-          "insert into public.goals (project_id, category, title, success_metric, owner_id) values ($1, 'people', 'Hire', '1 hire', $2)",
-          [projectId, OUTSIDER],
+          "insert into public.goals (project_id, category, title, success_metric, owner_member_id) values ($1, 'people', 'Hire', '1 hire', $2)",
+          [projectId, foreignOwner],
         ),
       ),
     ).rejects.toThrow(/foreign key/);
@@ -309,5 +335,145 @@ describe("progress and comments", () => {
         ]),
       ),
     ).rejects.toThrow(/one level deep/);
+  });
+});
+
+describe("team roster", () => {
+  it("lets a goal be assigned to someone who has not joined yet", async () => {
+    const projectId = await createProject();
+    await as(MANAGER, () => db.query("select public.add_members($1, array['Ana New'])", [projectId]));
+    const ana = await memberId(projectId, "Ana New");
+    const row = await as(MEMBER, () =>
+      one<{ owner_member_id: string }>(
+        "insert into public.goals (project_id, category, title, success_metric, owner_member_id) values ($1, 'people', 'Mentor', '2 mentees', $2) returning owner_member_id",
+        [projectId, ana],
+      ),
+    );
+    expect(row.owner_member_id).toBe(ana);
+  });
+
+  it("shows personal links to the manager only", async () => {
+    const projectId = await createProject();
+    const forMember = await as(MEMBER, () =>
+      db.query("select code from public.member_invites where project_id = $1", [projectId]),
+    );
+    const forManager = await as(MANAGER, () =>
+      db.query("select code from public.member_invites where project_id = $1", [projectId]),
+    );
+    expect(forMember.rows).toHaveLength(0);
+    expect(forManager.rows).toHaveLength(1);
+  });
+
+  it("moves the entry to a new device and keeps the old login for history", async () => {
+    const projectId = await createProject();
+    const code = await personalCode(projectId, "Tom Team");
+    await as(MEMBER_DEVICE2, () => db.query("select public.claim_member($1)", [code]), true);
+
+    const oldDevice = await as(MEMBER, () =>
+      db.query("select id from public.goals where project_id = $1", [projectId]),
+    );
+    const goalId = await as(MEMBER_DEVICE2, () =>
+      one<{ id: string }>(
+        "insert into public.goals (project_id, category, title, success_metric) values ($1, 'people', 'Hire', '1 hire') returning id",
+        [projectId],
+      ),
+    );
+    const entry = await one<{ user_id: string; previous_user_ids: string[] }>(
+      "select user_id, previous_user_ids from public.project_members where project_id = $1 and display_name = 'Tom Team'",
+      [projectId],
+    );
+    expect(goalId.id).toBeTruthy();
+    expect(oldDevice.rows).toHaveLength(0);
+    await expect(
+      as(MEMBER, () =>
+        db.query(
+          "insert into public.goals (project_id, category, title, success_metric) values ($1, 'people', 'Hire', '1 hire')",
+          [projectId],
+        ),
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(entry).toEqual({ user_id: MEMBER_DEVICE2, previous_user_ids: [MEMBER] });
+  });
+
+  it("refuses a link for someone else when already in the project", async () => {
+    const projectId = await createProject();
+    await as(MANAGER, () => db.query("select public.add_members($1, array['Ana New'])", [projectId]));
+    const anaCode = await personalCode(projectId, "Ana New");
+    await expect(as(MEMBER, () => db.query("select public.claim_member($1)", [anaCode]), true)).rejects.toThrow(
+      /already signed in as Tom Team/,
+    );
+  });
+
+  it("resets a link: the old code stops working and the device is signed out", async () => {
+    const projectId = await createProject();
+    const tom = await memberId(projectId, "Tom Team");
+    const oldCode = await personalCode(projectId, "Tom Team");
+    const { code } = await as(MANAGER, () =>
+      one<{ code: string }>("select public.reset_member_link($1) as code", [tom]),
+    );
+    expect(code).not.toBe(oldCode);
+    await expect(as(MEMBER, () => db.query("select public.claim_member($1)", [oldCode]), true)).rejects.toThrow(
+      /Invalid personal link/,
+    );
+    const goals = await as(MEMBER, () => db.query("select id from public.goals where project_id = $1", [projectId]));
+    expect(goals.rows).toHaveLength(0);
+    await as(MEMBER, () => db.query("select public.claim_member($1)", [code]), true);
+  });
+
+  it("removes a member softly: goals unassigned, name kept, access gone", async () => {
+    const projectId = await createProject();
+    const tom = await memberId(projectId, "Tom Team");
+    const goalId = await createGoal(projectId, "Automate quality checks");
+    await as(MANAGER, () => db.query("select public.remove_member($1)", [tom]));
+
+    const goal = await one<{ owner_member_id: string | null }>(
+      "select owner_member_id from public.goals where id = $1",
+      [goalId],
+    );
+    const entry = await one<{ display_name: string; user_id: string | null; removed: boolean }>(
+      "select display_name, user_id, removed_at is not null as removed from public.project_members where id = $1",
+      [tom],
+    );
+    const visible = await as(MEMBER, () => db.query("select id from public.goals where project_id = $1", [projectId]));
+    expect(goal.owner_member_id).toBeNull();
+    expect(entry).toEqual({ display_name: "Tom Team", user_id: null, removed: true });
+    expect(visible.rows).toHaveLength(0);
+    await expect(
+      as(MANAGER, () => db.query("update public.goals set owner_member_id = $1 where id = $2", [tom, goalId])),
+    ).rejects.toThrow(/no longer on the team/);
+  });
+
+  it("refuses to remove the manager", async () => {
+    const projectId = await createProject();
+    const mia = await memberId(projectId, "Mia Manager");
+    await expect(as(MANAGER, () => db.query("select public.remove_member($1)", [mia]))).rejects.toThrow(
+      /manager cannot be removed/,
+    );
+  });
+
+  it("keeps roster changes manager-only", async () => {
+    const projectId = await createProject();
+    const tom = await memberId(projectId, "Tom Team");
+    for (const sql of [
+      ["select public.add_members($1, array['Eve'])", projectId],
+      ["select public.rename_member($1, 'Tommy')", tom],
+      ["select public.remove_member($1)", tom],
+      ["select public.reset_member_link($1)", tom],
+    ] as const) {
+      await expect(as(MEMBER, () => db.query(sql[0], [sql[1]]), true)).rejects.toThrow(/Only the manager/);
+    }
+    await as(MANAGER, () => db.query("select public.rename_member($1, 'Tommy')", [tom]));
+    const { display_name } = await one<{ display_name: string }>(
+      "select display_name from public.project_members where id = $1",
+      [tom],
+    );
+    expect(display_name).toBe("Tommy");
+  });
+
+  it("gives members no direct writes to the roster", async () => {
+    const projectId = await createProject();
+    await expect(
+      as(MANAGER, () => db.query("delete from public.project_members where project_id = $1", [projectId])),
+    ).rejects.toThrow(/permission denied/);
   });
 });
