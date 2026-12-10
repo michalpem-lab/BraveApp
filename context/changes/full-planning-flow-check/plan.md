@@ -255,10 +255,10 @@ No schema or data migration. One-time manual setup on production: test manager a
 
 #### Automated
 
-- [ ] 3.1 Full pipeline passes on `master` with the deploy log showing the production run passing
-- [x] 3.2 Lint passes: `npm run lint`
+- [x] 3.1 Full pipeline passes on `master` with the deploy log showing the production run passing — fc58756
+- [x] 3.2 Lint passes: `npm run lint` — fc58756
 
 #### Manual
 
-- [ ] 3.3 Without the smoke secrets the deploy job shows the skip warning and stays green
-- [ ] 3.4 Rollback path proven once with a deliberately wrong `SMOKE_PROJECT_ID`, then the secret restored
+- [x] 3.3 Without the smoke secrets the deploy job shows the skip warning and stays green — fc58756
+- [x] 3.4 Rollback path proven once with a deliberately wrong `SMOKE_PROJECT_ID`, then the secret restored — fc58756
