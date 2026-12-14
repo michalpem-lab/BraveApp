@@ -288,14 +288,14 @@ None — no data changes. The theme change is pure CSS/class edits and can be re
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint`
-- [x] 3.2 Type check passes: `npx astro check`
-- [x] 3.3 Tests pass: `npm run test:run`
-- [x] 3.4 Build succeeds: `npm run build`
+- [x] 3.1 Lint passes: `npm run lint` — 9f54633
+- [x] 3.2 Type check passes: `npx astro check` — 9f54633
+- [x] 3.3 Tests pass: `npm run test:run` — 9f54633
+- [x] 3.4 Build succeeds: `npm run build` — 9f54633
 
 #### Manual
 
-- [x] 3.5 Report board matches the image: title, six icon columns in image order, light-orange columns
-- [x] 3.6 Every goal appears once in its column, in rank order, with title, owner, status and progress, including closed goals
-- [x] 3.7 A category without goals shows "No goals"
-- [x] 3.8 The printed board starts on its own page with colours and stays readable with many goals
+- [x] 3.5 Report board matches the image: title, six icon columns in image order, light-orange columns — 9f54633
+- [x] 3.6 Every goal appears once in its column, in rank order, with title, owner, status and progress, including closed goals — 9f54633
+- [x] 3.7 A category without goals shows "No goals" — 9f54633
+- [x] 3.8 The printed board starts on its own page with colours and stays readable with many goals — 9f54633
