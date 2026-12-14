@@ -257,32 +257,32 @@ None — no data changes. The theme change is pure CSS/class edits and can be re
 
 #### Automated
 
-- [x] 1.1 No accent classes remain: `rg "indigo-" src --glob "!*.scaffold"` returns nothing
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Type check passes: `npx astro check`
-- [x] 1.4 Tests pass: `npm run test:run`
+- [x] 1.1 No accent classes remain: `rg "indigo-" src --glob "!*.scaffold"` returns nothing — 7ca60ba
+- [x] 1.2 Lint passes: `npm run lint` — 7ca60ba
+- [x] 1.3 Type check passes: `npx astro check` — 7ca60ba
+- [x] 1.4 Tests pass: `npm run test:run` — 7ca60ba
 
 #### Manual
 
-- [x] 1.5 All pages show the orange top bar and orange accents, with no leftover indigo
-- [x] 1.6 Text on the orange header and on orange buttons is readable
+- [x] 1.5 All pages show the orange top bar and orange accents, with no leftover indigo — 7ca60ba
+- [x] 1.6 Text on the orange header and on orange buttons is readable — 7ca60ba
 
 ### Phase 2: Assessment radar
 
 #### Automated
 
-- [ ] 2.1 Radar helper tests pass, covering angles, band radii and every marker edge case: `npm run test:run`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Type check passes: `npx astro check`
-- [ ] 2.4 Build succeeds: `npm run build`
+- [x] 2.1 Radar helper tests pass, covering angles, band radii and every marker edge case: `npm run test:run`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Type check passes: `npx astro check`
+- [x] 2.4 Build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.5 Summary radar matches the image's layout
-- [ ] 2.6 A level change in one browser redraws the assessment-screen radar in another within seconds
-- [ ] 2.7 Report radar shows the locked snapshot's levels with `?assessment=<id>`
-- [ ] 2.8 Edge cases look right: "not set", inward arrow, green inside blue
-- [ ] 2.9 Report radar prints on one page with its colours
+- [x] 2.5 Summary radar matches the image's layout
+- [x] 2.6 A level change in one browser redraws the assessment-screen radar in another within seconds
+- [x] 2.7 Report radar shows the locked snapshot's levels with `?assessment=<id>`
+- [x] 2.8 Edge cases look right: "not set", inward arrow, green inside blue
+- [x] 2.9 Report radar prints on one page with its colours
 
 ### Phase 3: Goals-by-dimension board
 

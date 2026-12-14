@@ -2,10 +2,12 @@ import { useState } from "react";
 import { History, Lock, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLiveResource } from "@/components/hooks/useLiveResource";
+import AssessmentRadar from "@/components/project/AssessmentRadar";
 import { ErrorNote, inputClass, MANAGER_ONLY_HINT } from "@/components/project/ui";
 import { apiFetch } from "@/lib/client-api";
 import { CATEGORIES, CATEGORY_LABELS, LEVELS, type Category } from "@/lib/domain";
 import { formatDateTime, memberName } from "@/lib/format";
+import { categoryTargets } from "@/lib/targets";
 import type { AssessmentEntry, AssessmentState, LevelDefinition, LevelDefinitionVersion, Member } from "@/types";
 
 interface Props {
@@ -110,6 +112,12 @@ export default function AssessmentWorkspace({
       </div>
 
       <ErrorNote message={error ?? definitions.error ?? assessment.error} />
+
+      {draft && (
+        <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs" aria-label="Current vs. target">
+          <AssessmentRadar targets={categoryTargets(draft.entries)} className="mx-auto max-w-md" />
+        </section>
+      )}
 
       {assessment.data.locked.length > 0 && (
         <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">

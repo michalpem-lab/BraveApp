@@ -1,7 +1,9 @@
 ---
 import { z } from "astro/zod";
 import AppLayout from "@/layouts/AppLayout.astro";
+import AssessmentRadar from "@/components/project/AssessmentRadar";
 import { loadProjectPage, notFound } from "@/lib/page";
+import { categoryTargets } from "@/lib/targets";
 import { idParam } from "@/lib/schemas";
 import { getAssessment, getAssessmentState } from "@/lib/services/assessments";
 import { listDefinitions } from "@/lib/services/definitions";
@@ -59,6 +61,9 @@ const generatedAt = formatDateTime(new Date().toISOString());
 
     <section>
       <h2 class="mb-3 text-xl font-semibold">Assessment</h2>
+      <div class="mb-6 break-inside-avoid [print-color-adjust:exact]">
+        <AssessmentRadar targets={categoryTargets(assessment.entries)} className="mx-auto max-w-sm" />
+      </div>
       <div class="space-y-6">
         {CATEGORIES.map((category) => {
           const entry = assessment.entries.find((e) => e.category === category);
