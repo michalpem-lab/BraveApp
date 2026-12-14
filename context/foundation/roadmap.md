@@ -48,8 +48,8 @@ Strategic planning sessions fail because people interpret capability levels diff
 | S-02 | live-collaboration-in-production | team members on separate devices see each other's changes within seconds without losing edits            | S-01          | US-01, US-02, FR-004, FR-009, NFR Real-time visibility, NFR Multi-user concurrent safety                         | proposed |
 | S-03 | team-access-and-roster           | manager enters the team list first and each member joins as (and returns to) their roster entry          | —             | US-01, FR-001, FR-002, FR-008, Access Control                                                                    | done        |
 | S-04 | planning-vs-current-definitions  | team can see the definitions agreed at lock next to the current wording, in the summary and report       | S-01          | US-01, FR-004, FR-013, FR-014, Business Logic rule 1                                                             | proposed |
-| S-05 | assessment-target-radar          | team sees all six categories on one radar with current level, target level and the gap between them      | —             | US-01, FR-005, FR-006, FR-013                                                                                    | ready    |
-| S-06 | report-goals-by-dimension        | manager prints a report with a board of goals grouped in one column per category                         | —             | US-02, FR-007, FR-014, NFR Report clarity                                                                        | ready    |
+| S-05 | assessment-target-radar          | team sees all six categories on one radar with current level, target level and the gap between them      | —             | US-01, FR-005, FR-006, FR-013                                                                                    | done     |
+| S-06 | report-goals-by-dimension        | manager prints a report with a board of goals grouped in one column per category                         | —             | US-02, FR-007, FR-014, NFR Report clarity                                                                        | done     |
 
 ## Streams
 
@@ -160,7 +160,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
   - Where does the radar appear: summary only, or also on the assessment screen and in the printed report? — Owner: user. Block: no (default: summary + report).
   - Should the orange theme from the mockups apply app-wide or only to these views? — Owner: user. Block: no (default: these views only).
 - **Risk:** Static, data-driven display per PRD §Non-Goals (no interactive charting); replaces the current per-category bars, so the summary layout changes.
-- **Status:** ready
+- **Status:** done
 
 ### S-06: Report board of goals by dimension
 
@@ -173,7 +173,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
 - **Unknowns:**
   - What does each goal show inside its column: title only, or also owner, rank, status and latest progress? — Owner: user. Block: no (default: title, owner, status, latest progress).
 - **Risk:** Must stay readable when printed with many goals in one category; S-04 also changes the report, so whichever lands second adapts to the other.
-- **Status:** ready
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -212,3 +212,5 @@ Resolved 2026-12-10: team access model → manager enters the team list first (S
 
 - **S-01: manager and an invited member can complete the whole planning flow on the live app — join, edit definitions and view their history, assess current and target state, lock, create and assign goals, re-rank, record progress, comment, set status, view the summary and print the report — and every deploy re-proves it automatically.** — Archived 2026-12-10 → `context/archive/2026-12-10-full-planning-flow-check/`. Lesson: —.
 - **S-03: manager enters the team member list first (at or right after project creation); goals can be assigned to listed members before they join, and each member joins via the link by picking their own roster entry — and can return to it from a new device or after clearing the browser.** — Archived 2026-12-14 → `context/archive/2026-12-10-team-access-and-roster/`. Lesson: —.
+- **S-05: team sees all six categories on one radar — rings 1–5 from the centre outward, one sector per category, current level and target level as distinct markers with an arrow showing the planned move — matching `docs/design/assessment-radar.png`.** — Archived 2026-12-14 → `context/archive/2026-12-14-design-radar-and-goals-board/` (delivered with S-06 under change `design-radar-and-goals-board`). Lesson: —.
+- **S-06: manager prints a final report that includes a "<year> GOALS [<project>]" board — one column per category (Technology, Efficiency, Quality, Innovation, Operation, People) with the goals entered for that category listed beneath — matching `docs/design/report-goals-by-dimension.png`.** — Archived 2026-12-14 → `context/archive/2026-12-14-design-radar-and-goals-board/` (delivered with S-05 under change `design-radar-and-goals-board`). Lesson: —.
