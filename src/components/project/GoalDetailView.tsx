@@ -57,7 +57,7 @@ export default function GoalDetailView({ projectId, isManager, currentUserId, me
 
   return (
     <div className="space-y-6">
-      <a href={`/p/${projectId}/goals`} className="text-sm text-indigo-700 hover:underline">
+      <a href={`/p/${projectId}/goals`} className="text-brand-700 text-sm hover:underline">
         ← All goals
       </a>
       <ErrorNote message={error ?? detail.error} />
@@ -138,7 +138,7 @@ export default function GoalDetailView({ projectId, isManager, currentUserId, me
         <ProgressForm onSubmit={(values) => run(() => apiFetch(`${url}/progress`, { method: "POST", body: values }))} />
         <ol className="mt-4 space-y-3">
           {progress.map((p) => (
-            <li key={p.id} className="border-l-2 border-indigo-200 pl-3 text-sm">
+            <li key={p.id} className="border-brand-200 border-l-2 pl-3 text-sm">
               <p className="font-medium">{formatProgress(p)}</p>
               {p.note && <p className="whitespace-pre-line text-slate-700">{p.note}</p>}
               <p className="text-xs text-slate-500">
@@ -347,7 +347,7 @@ function CommentsSection({
           {canReply && (
             <button
               type="button"
-              className="inline-flex items-center gap-1 hover:text-indigo-700"
+              className="hover:text-brand-700 inline-flex items-center gap-1"
               onClick={() => {
                 setReplyTo(replyTo === comment.id ? null : comment.id);
               }}

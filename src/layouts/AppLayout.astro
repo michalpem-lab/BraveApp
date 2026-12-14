@@ -26,30 +26,30 @@ const tabs = ctx
 
 <Layout title={ctx ? `${title} · ${ctx.project.name}` : title}>
   <div class="min-h-screen bg-slate-50 text-slate-900">
-    <header class="border-b border-slate-200 bg-white print:hidden">
+    <header class="border-b border-brand-800 bg-brand-700 text-white print:hidden">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div class="flex items-center gap-3">
-          <a href="/dashboard" class="font-semibold text-slate-900 hover:text-indigo-700">
+          <a href="/dashboard" class="font-semibold text-white hover:text-brand-100">
             Team Goals
           </a>
           {ctx && (
             <>
-              <span class="text-slate-300">/</span>
+              <span class="text-brand-200">/</span>
               <span class="font-medium">
-                {ctx.project.name} <span class="text-slate-500">{ctx.project.year}</span>
+                {ctx.project.name} <span class="text-brand-100">{ctx.project.year}</span>
               </span>
             </>
           )}
         </div>
         <div class="flex items-center gap-3 text-sm">
-          <span class="text-slate-600">
+          <span class="text-brand-50">
             {displayName}
             {ctx?.isManager && (
-              <span class="ml-1 rounded bg-indigo-100 px-1.5 py-0.5 text-xs text-indigo-800">manager</span>
+              <span class="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs text-brand-800">manager</span>
             )}
           </span>
           <form method="POST" action="/api/auth/signout">
-            <button type="submit" class="text-indigo-700 hover:underline">
+            <button type="submit" class="text-white hover:underline">
               Sign out
             </button>
           </form>
@@ -63,9 +63,7 @@ const tabs = ctx
               aria-current={tab.key === active ? "page" : undefined}
               class={cn(
                 "border-b-2 px-3 py-2 text-sm font-medium",
-                tab.key === active
-                  ? "border-indigo-600 text-indigo-700"
-                  : "border-transparent text-slate-600 hover:text-slate-900",
+                tab.key === active ? "border-white text-white" : "border-transparent text-brand-100 hover:text-white",
               )}
             >
               {tab.label}

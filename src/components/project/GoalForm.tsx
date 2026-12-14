@@ -103,9 +103,9 @@ export function GoalForm({ members, targets, initial = EMPTY, submitLabel, onSub
         </Field>
       </div>
 
-      <p className="rounded-md bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
+      <p className="bg-brand-50 text-brand-900 rounded-md px-3 py-2 text-sm">
         {CATEGORY_LABELS[values.category]}: level {target.current ?? "?"} → {target.target ?? "?"}
-        {target.description && <span className="block text-indigo-800/80">Target: {target.description}</span>}
+        {target.description && <span className="text-brand-800/80 block">Target: {target.description}</span>}
       </p>
 
       <Field label="Goal (specific and achievable)" htmlFor="goal-title">

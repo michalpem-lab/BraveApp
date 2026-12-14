@@ -117,7 +117,7 @@ export default function AssessmentWorkspace({
           <ul className="mt-2 space-y-1">
             {assessment.data.locked.map((a) => (
               <li key={a.id}>
-                <a className="text-indigo-700 hover:underline" href={`/p/${projectId}/report?assessment=${a.id}`}>
+                <a className="text-brand-700 hover:underline" href={`/p/${projectId}/report?assessment=${a.id}`}>
                   Locked {a.locked_at ? formatDateTime(a.locked_at) : ""}
                 </a>
               </li>
@@ -206,7 +206,7 @@ function CategoryCard({
                         type="radio"
                         name={`${category}-${kind}`}
                         aria-label={`${label} ${kind} level ${String(level)}`}
-                        className="size-4 accent-indigo-600"
+                        className="accent-brand-600 size-4"
                         checked={selected === level}
                         disabled={!entry}
                         onChange={() => {
@@ -321,7 +321,7 @@ function DefinitionCell({
       <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
         <button
           type="button"
-          className="inline-flex items-center gap-1 hover:text-indigo-700"
+          className="hover:text-brand-700 inline-flex items-center gap-1"
           onClick={() => {
             setText(definition.body);
             setEditing(true);
@@ -331,7 +331,7 @@ function DefinitionCell({
         </button>
         <button
           type="button"
-          className="inline-flex items-center gap-1 hover:text-indigo-700"
+          className="hover:text-brand-700 inline-flex items-center gap-1"
           onClick={() => void toggleHistory()}
         >
           <History className="size-3" /> {history ? "Hide history" : "History"}

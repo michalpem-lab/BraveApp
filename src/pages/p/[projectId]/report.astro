@@ -83,10 +83,10 @@ const generatedAt = formatDateTime(new Date().toISOString());
                   const isCurrent = entry?.current_level === level;
                   const isTarget = entry?.target_level === level;
                   return (
-                    <li class={cn("rounded px-2 py-0.5", (isCurrent || isTarget) && "bg-indigo-50")}>
+                    <li class={cn("rounded px-2 py-0.5", (isCurrent || isTarget) && "bg-brand-50")}>
                       <span class="font-medium">{level}.</span> {def?.body}
-                      {isCurrent && <strong class="ml-1 text-xs text-indigo-800">[current]</strong>}
-                      {isTarget && <strong class="ml-1 text-xs text-indigo-800">[target]</strong>}
+                      {isCurrent && <strong class="ml-1 text-xs text-brand-800">[current]</strong>}
+                      {isTarget && <strong class="ml-1 text-xs text-brand-800">[target]</strong>}
                     </li>
                   );
                 })}
