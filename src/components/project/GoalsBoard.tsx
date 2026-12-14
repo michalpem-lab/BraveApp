@@ -100,7 +100,7 @@ export default function GoalsBoard({ projectId, isManager, members, targets, ini
               <div className="min-w-48 flex-1">
                 <a
                   href={`/p/${projectId}/goals/${goal.id}`}
-                  className="font-medium text-slate-900 hover:text-indigo-700"
+                  className="hover:text-brand-700 font-medium text-slate-900"
                 >
                   {goal.title}
                 </a>

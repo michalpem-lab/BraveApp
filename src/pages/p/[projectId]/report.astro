@@ -1,7 +1,10 @@
 ---
 import { z } from "astro/zod";
 import AppLayout from "@/layouts/AppLayout.astro";
+import AssessmentRadar from "@/components/project/AssessmentRadar";
+import GoalsByCategoryBoard from "@/components/project/GoalsByCategoryBoard.astro";
 import { loadProjectPage, notFound } from "@/lib/page";
+import { categoryTargets } from "@/lib/targets";
 import { idParam } from "@/lib/schemas";
 import { getAssessment, getAssessmentState } from "@/lib/services/assessments";
 import { listDefinitions } from "@/lib/services/definitions";
@@ -59,6 +62,9 @@ const generatedAt = formatDateTime(new Date().toISOString());
 
     <section>
       <h2 class="mb-3 text-xl font-semibold">Assessment</h2>
+      <div class="mb-6 break-inside-avoid">
+        <AssessmentRadar targets={categoryTargets(assessment.entries)} className="mx-auto max-w-sm" />
+      </div>
       <div class="space-y-6">
         {CATEGORIES.map((category) => {
           const entry = assessment.entries.find((e) => e.category === category);
@@ -83,10 +89,10 @@ const generatedAt = formatDateTime(new Date().toISOString());
                   const isCurrent = entry?.current_level === level;
                   const isTarget = entry?.target_level === level;
                   return (
-                    <li class={cn("rounded px-2 py-0.5", (isCurrent || isTarget) && "bg-indigo-50")}>
+                    <li class={cn("rounded px-2 py-0.5", (isCurrent || isTarget) && "bg-brand-50")}>
                       <span class="font-medium">{level}.</span> {def?.body}
-                      {isCurrent && <strong class="ml-1 text-xs text-indigo-800">[current]</strong>}
-                      {isTarget && <strong class="ml-1 text-xs text-indigo-800">[target]</strong>}
+                      {isCurrent && <strong class="ml-1 text-xs text-brand-800">[current]</strong>}
+                      {isTarget && <strong class="ml-1 text-xs text-brand-800">[target]</strong>}
                     </li>
                   );
                 })}
@@ -95,6 +101,15 @@ const generatedAt = formatDateTime(new Date().toISOString());
           );
         })}
       </div>
+    </section>
+
+    <section class="break-before-page">
+      <GoalsByCategoryBoard
+        year={ctx.project.year}
+        projectName={ctx.project.name}
+        goals={goals}
+        members={ctx.members}
+      />
     </section>
 
     <section>

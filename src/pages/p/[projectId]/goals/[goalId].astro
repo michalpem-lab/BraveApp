@@ -1,7 +1,8 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
 import GoalDetailView from "@/components/project/GoalDetailView";
-import { categoryTargets, loadProjectPage, notFound } from "@/lib/page";
+import { loadProjectPage, notFound } from "@/lib/page";
+import { categoryTargets } from "@/lib/targets";
 import { idParam } from "@/lib/schemas";
 import { getAssessmentState } from "@/lib/services/assessments";
 import { getGoalDetail } from "@/lib/services/goals";

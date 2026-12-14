@@ -2,10 +2,12 @@ import { useState } from "react";
 import { History, Lock, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLiveResource } from "@/components/hooks/useLiveResource";
+import AssessmentRadar from "@/components/project/AssessmentRadar";
 import { ErrorNote, inputClass, MANAGER_ONLY_HINT } from "@/components/project/ui";
 import { apiFetch } from "@/lib/client-api";
 import { CATEGORIES, CATEGORY_LABELS, LEVELS, type Category } from "@/lib/domain";
 import { formatDateTime, memberName } from "@/lib/format";
+import { categoryTargets } from "@/lib/targets";
 import type { AssessmentEntry, AssessmentState, LevelDefinition, LevelDefinitionVersion, Member } from "@/types";
 
 interface Props {
@@ -111,13 +113,19 @@ export default function AssessmentWorkspace({
 
       <ErrorNote message={error ?? definitions.error ?? assessment.error} />
 
+      {draft && (
+        <section className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs" aria-label="Current vs. target">
+          <AssessmentRadar targets={categoryTargets(draft.entries)} className="mx-auto max-w-md" />
+        </section>
+      )}
+
       {assessment.data.locked.length > 0 && (
         <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
           <h2 className="font-medium">Locked snapshots</h2>
           <ul className="mt-2 space-y-1">
             {assessment.data.locked.map((a) => (
               <li key={a.id}>
-                <a className="text-indigo-700 hover:underline" href={`/p/${projectId}/report?assessment=${a.id}`}>
+                <a className="text-brand-700 hover:underline" href={`/p/${projectId}/report?assessment=${a.id}`}>
                   Locked {a.locked_at ? formatDateTime(a.locked_at) : ""}
                 </a>
               </li>
@@ -206,7 +214,7 @@ function CategoryCard({
                         type="radio"
                         name={`${category}-${kind}`}
                         aria-label={`${label} ${kind} level ${String(level)}`}
-                        className="size-4 accent-indigo-600"
+                        className="accent-brand-600 size-4"
                         checked={selected === level}
                         disabled={!entry}
                         onChange={() => {
@@ -321,7 +329,7 @@ function DefinitionCell({
       <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
         <button
           type="button"
-          className="inline-flex items-center gap-1 hover:text-indigo-700"
+          className="hover:text-brand-700 inline-flex items-center gap-1"
           onClick={() => {
             setText(definition.body);
             setEditing(true);
@@ -331,7 +339,7 @@ function DefinitionCell({
         </button>
         <button
           type="button"
-          className="inline-flex items-center gap-1 hover:text-indigo-700"
+          className="hover:text-brand-700 inline-flex items-center gap-1"
           onClick={() => void toggleHistory()}
         >
           <History className="size-3" /> {history ? "Hide history" : "History"}

@@ -2,8 +2,7 @@ import type { AstroGlobal } from "astro";
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase";
 import { idParam } from "@/lib/schemas";
 import { getProjectContext } from "@/lib/services/projects";
-import type { AssessmentEntry, CategoryTarget, ProjectContext } from "@/types";
-import { CATEGORIES, type Category } from "@/lib/domain";
+import type { ProjectContext } from "@/types";
 
 export interface ProjectPage {
   supabase: TypedSupabaseClient;
@@ -23,20 +22,4 @@ export async function loadProjectPage(astro: AstroGlobal): Promise<ProjectPage |
 
 export function notFound(): Response {
   return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } });
-}
-
-export function categoryTargets(entries: readonly AssessmentEntry[]): Record<Category, CategoryTarget> {
-  return Object.fromEntries(
-    CATEGORIES.map((category) => {
-      const entry = entries.find((e) => e.category === category);
-      return [
-        category,
-        {
-          current: entry?.current_level ?? null,
-          target: entry?.target_level ?? null,
-          description: entry?.target_description ?? "",
-        },
-      ];
-    }),
-  ) as Record<Category, CategoryTarget>;
 }

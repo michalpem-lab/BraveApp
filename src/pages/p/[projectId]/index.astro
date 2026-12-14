@@ -1,11 +1,13 @@
 ---
 import AppLayout from "@/layouts/AppLayout.astro";
+import AssessmentRadar from "@/components/project/AssessmentRadar";
 import TeamPanel from "@/components/project/TeamPanel";
-import { categoryTargets, loadProjectPage, notFound } from "@/lib/page";
+import { loadProjectPage, notFound } from "@/lib/page";
+import { categoryTargets } from "@/lib/targets";
 import { getAssessmentState } from "@/lib/services/assessments";
 import { listGoals } from "@/lib/services/goals";
 import { listRoster } from "@/lib/services/members";
-import { CATEGORIES, CATEGORY_LABELS, GOAL_STATUS_LABELS, GOAL_STATUS_STYLES } from "@/lib/domain";
+import { CATEGORY_LABELS, GOAL_STATUS_LABELS, GOAL_STATUS_STYLES } from "@/lib/domain";
 import { activeMembers, formatProgress, ownerName, progressPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -29,49 +31,11 @@ const completed = goals.filter((g) => g.status === "completed").length;
       <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
         <div class="mb-3 flex items-baseline justify-between">
           <h2 class="text-lg font-semibold">Current vs. target</h2>
-          <a href={`/p/${ctx.project.id}/assessment`} class="text-sm text-indigo-700 hover:underline">
+          <a href={`/p/${ctx.project.id}/assessment`} class="text-sm text-brand-700 hover:underline">
             Open assessment
           </a>
         </div>
-        <table class="w-full text-sm">
-          <thead class="text-left text-xs text-slate-500 uppercase">
-            <tr>
-              <th class="py-1">Category</th>
-              <th class="py-1">Level (1–5)</th>
-              <th class="w-16 py-1 text-right">Now</th>
-              <th class="w-16 py-1 text-right">Target</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CATEGORIES.map((category) => {
-              const t = targets[category];
-              return (
-                <tr class="border-t border-slate-100">
-                  <td class="py-2 font-medium">{CATEGORY_LABELS[category]}</td>
-                  <td class="py-2">
-                    <div class="flex gap-1" aria-hidden="true">
-                      {[1, 2, 3, 4, 5].map((lvl) => (
-                        <span
-                          class={cn(
-                            "h-3 w-6 rounded-sm",
-                            t.current !== null && lvl <= t.current
-                              ? "bg-indigo-500"
-                              : t.target !== null && lvl <= t.target
-                                ? "bg-indigo-200"
-                                : "bg-slate-100",
-                          )}
-                        />
-                      ))}
-                    </div>
-                  </td>
-                  <td class="py-2 text-right">{t.current ?? "–"}</td>
-                  <td class="py-2 text-right">{t.target ?? "–"}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <p class="mt-2 text-xs text-slate-500">Dark = current level, light = gap to the target.</p>
+        <AssessmentRadar targets={targets} className="mx-auto max-w-md" />
       </section>
 
       <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-xs">
@@ -84,7 +48,7 @@ const completed = goals.filter((g) => g.status === "completed").length;
         {goals.length === 0 ? (
           <p class="text-sm text-slate-600">
             No goals yet.{" "}
-            <a href={`/p/${ctx.project.id}/goals`} class="text-indigo-700 hover:underline">
+            <a href={`/p/${ctx.project.id}/goals`} class="text-brand-700 hover:underline">
               Create the first one
             </a>
             .
@@ -96,7 +60,7 @@ const completed = goals.filter((g) => g.status === "completed").length;
               return (
                 <li class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-2 text-sm">
                   <span class="w-6 text-right text-slate-400">{index + 1}</span>
-                  <a href={`/p/${ctx.project.id}/goals/${goal.id}`} class="min-w-40 flex-1 hover:text-indigo-700">
+                  <a href={`/p/${ctx.project.id}/goals/${goal.id}`} class="min-w-40 flex-1 hover:text-brand-700">
                     {goal.title}
                     <span class="block text-xs text-slate-500">
                       {CATEGORY_LABELS[goal.category]} · {ownerName(ctx.members, goal.owner_member_id)}
@@ -104,7 +68,7 @@ const completed = goals.filter((g) => g.status === "completed").length;
                   </a>
                   <span class="w-40 text-xs text-slate-600">
                     <span class="mb-1 block h-1.5 overflow-hidden rounded-full bg-slate-200">
-                      <span class="block h-full bg-indigo-500" style={`width:${pct ?? 0}%`} />
+                      <span class="block h-full bg-brand-500" style={`width:${pct ?? 0}%`} />
                     </span>
                     {formatProgress(goal.latest_progress)}
                   </span>
