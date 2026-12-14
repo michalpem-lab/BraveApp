@@ -14,6 +14,10 @@ const LINE = "#ffffff";
 const CURRENT = "#3c78d8";
 const TARGET = "#6aa84f";
 const ARROW = "#ffff00";
+// Pure yellow vanishes on the white page, so the legend swatch uses a darker shade.
+const ARROW_LEGEND = "#d4b100";
+// White outline: the blue/green fills alone fall below 3:1 contrast on the orange panel.
+const MARKER_OUTLINE = 2;
 
 const points = (list: readonly Point[]) => list.map((p) => `${p.x},${p.y}`).join(" ");
 
@@ -23,7 +27,10 @@ export default function AssessmentRadar({ targets, className }: Props) {
   const { centre, fontSize } = layout;
 
   return (
-    <figure aria-label="Assessment radar" className={cn("w-full [print-color-adjust:exact]", className)}>
+    <figure
+      aria-label="Assessment radar"
+      className={cn("w-full [-webkit-print-color-adjust:exact] [print-color-adjust:exact]", className)}
+    >
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="block h-auto w-full" aria-hidden="true" focusable="false">
         <rect width={SIZE} height={SIZE} fill={PANEL} />
 
@@ -57,15 +64,24 @@ export default function AssessmentRadar({ targets, className }: Props) {
 
         {layout.categories.map(({ category, current, target, arrow }) => (
           <g key={category}>
-            {current && <circle cx={current.x} cy={current.y} r={layout.markerRadius.current} fill={CURRENT} />}
+            {current && (
+              <circle
+                cx={current.x}
+                cy={current.y}
+                r={layout.markerRadius.current}
+                fill={CURRENT}
+                stroke={LINE}
+                strokeWidth={MARKER_OUTLINE}
+              />
+            )}
             {target && (
               <circle
                 cx={target.x}
                 cy={target.y}
                 r={layout.markerRadius.target}
                 fill={TARGET}
-                stroke="#38761d"
-                strokeWidth={1}
+                stroke={LINE}
+                strokeWidth={MARKER_OUTLINE}
               />
             )}
             {arrow && (
@@ -97,6 +113,17 @@ export default function AssessmentRadar({ targets, className }: Props) {
           </g>
         ))}
       </svg>
+      <figcaption className="mt-2 flex justify-center gap-4 text-xs text-slate-600" aria-hidden="true">
+        <span className="inline-flex items-center gap-1">
+          <span className="size-3 rounded-full" style={{ backgroundColor: CURRENT }} /> Now
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="size-2.5 rounded-full" style={{ backgroundColor: TARGET }} /> Target
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-0.5 w-4" style={{ backgroundColor: ARROW_LEGEND }} /> Planned move
+        </span>
+      </figcaption>
       <ul className="sr-only">
         {layout.categories.map(({ category }) => (
           <li key={category}>

@@ -36,13 +36,13 @@ const tabs = ctx
             <>
               <span class="text-brand-200">/</span>
               <span class="font-medium">
-                {ctx.project.name} <span class="text-brand-100">{ctx.project.year}</span>
+                {ctx.project.name} <span class="font-normal text-white">{ctx.project.year}</span>
               </span>
             </>
           )}
         </div>
         <div class="flex items-center gap-3 text-sm">
-          <span class="text-brand-50">
+          <span class="text-white">
             {displayName}
             {ctx?.isManager && (
               <span class="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs text-brand-800">manager</span>
@@ -62,8 +62,8 @@ const tabs = ctx
               href={tab.href}
               aria-current={tab.key === active ? "page" : undefined}
               class={cn(
-                "border-b-2 px-3 py-2 text-sm font-medium",
-                tab.key === active ? "border-white text-white" : "border-transparent text-brand-100 hover:text-white",
+                "border-b-2 px-3 py-2 text-sm text-white",
+                tab.key === active ? "border-white font-semibold" : "border-transparent hover:border-brand-200",
               )}
             >
               {tab.label}

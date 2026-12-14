@@ -62,7 +62,7 @@ const generatedAt = formatDateTime(new Date().toISOString());
 
     <section>
       <h2 class="mb-3 text-xl font-semibold">Assessment</h2>
-      <div class="mb-6 break-inside-avoid [print-color-adjust:exact]">
+      <div class="mb-6 break-inside-avoid">
         <AssessmentRadar targets={categoryTargets(assessment.entries)} className="mx-auto max-w-sm" />
       </div>
       <div class="space-y-6">
@@ -103,7 +103,7 @@ const generatedAt = formatDateTime(new Date().toISOString());
       </div>
     </section>
 
-    <section class="break-before-page [print-color-adjust:exact]">
+    <section class="break-before-page">
       <GoalsByCategoryBoard
         year={ctx.project.year}
         projectName={ctx.project.name}

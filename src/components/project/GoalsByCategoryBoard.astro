@@ -30,45 +30,47 @@ const columns = BOARD_ORDER.map((category) => ({
 }));
 ---
 
-<div class="bg-brand-700 px-2 pt-3 pb-2 text-white [print-color-adjust:exact]">
+<div class="bg-brand-700 px-2 pt-3 pb-2 text-white [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
   <h2 class="mb-3 text-center text-2xl font-bold break-words uppercase">
     {year} GOALS [{projectName}]
   </h2>
-  <div class="relative grid grid-cols-6 gap-1">
-    <div class="absolute inset-x-0 top-7 h-1 -translate-y-1/2 bg-gray-400" aria-hidden="true"></div>
-    {columns.map(({ category, Icon }) => (
-      <div class="relative flex flex-col items-center">
-        <div class="flex size-14 items-center justify-center rounded-full border-4 border-gray-400 bg-white text-slate-800">
-          <Icon className="size-7" strokeWidth={1.5} aria-hidden="true" />
+  <!-- Six columns as in the design (and always in print); fewer on narrow screens, each with its own icon. -->
+  <div class="relative grid grid-cols-2 gap-x-1 gap-y-4 sm:grid-cols-3 lg:grid-cols-6 print:grid-cols-6">
+    <div
+      class="absolute inset-x-0 top-7 hidden h-1 -translate-y-1/2 bg-gray-400 lg:block print:block"
+      aria-hidden="true"
+    ></div>
+    {columns.map(({ category, Icon, goals: columnGoals }) => (
+      <div class="relative flex min-w-0 flex-col">
+        <div class="flex flex-col items-center">
+          <div class="flex size-14 items-center justify-center rounded-full border-4 border-gray-400 bg-white text-slate-800">
+            <Icon className="size-7" strokeWidth={1.5} aria-hidden="true" />
+          </div>
+          <h3 class="mt-2 text-center text-xs font-bold tracking-wide uppercase">{CATEGORY_LABELS[category]}</h3>
         </div>
-        <h3 class="mt-2 text-center text-xs font-bold tracking-wide uppercase">{CATEGORY_LABELS[category]}</h3>
-      </div>
-    ))}
-  </div>
-  <div class="mt-2 grid grid-cols-6 gap-1">
-    {columns.map(({ goals: columnGoals }) => (
-      <div class="min-h-48 min-w-0 border border-white bg-brand-400 p-1">
-        {columnGoals.length === 0 ? (
-          <p class="p-1 text-center text-xs text-white/90 italic">No goals</p>
-        ) : (
-          <ul class="space-y-1">
-            {columnGoals.map((goal) => (
-              <li class="break-inside-avoid rounded-sm bg-white p-1.5 text-[11px] leading-snug text-slate-900 shadow-xs">
-                <p class="font-semibold break-words">{goal.title}</p>
-                <p class="break-words text-slate-600">{ownerName(members, goal.owner_member_id)}</p>
-                <span
-                  class:list={[
-                    "mt-0.5 inline-block rounded px-1 py-px text-[10px] font-medium",
-                    GOAL_STATUS_STYLES[goal.status],
-                  ]}
-                >
-                  {GOAL_STATUS_LABELS[goal.status]}
-                </span>
-                <p class="mt-0.5 break-words text-slate-700">{formatProgress(goal.latest_progress)}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div class="mt-2 min-h-48 flex-1 border border-white bg-brand-400 p-1">
+          {columnGoals.length === 0 ? (
+            <p class="p-1 text-center text-xs text-brand-900 italic">No goals</p>
+          ) : (
+            <ul class="space-y-1">
+              {columnGoals.map((goal) => (
+                <li class="break-inside-avoid rounded-sm bg-white p-1.5 text-[11px] leading-snug text-slate-900 shadow-xs">
+                  <p class="font-semibold break-words">{goal.title}</p>
+                  <p class="break-words text-slate-600">{ownerName(members, goal.owner_member_id)}</p>
+                  <span
+                    class:list={[
+                      "mt-0.5 inline-block rounded px-1 py-px text-[10px] font-medium",
+                      GOAL_STATUS_STYLES[goal.status],
+                    ]}
+                  >
+                    {GOAL_STATUS_LABELS[goal.status]}
+                  </span>
+                  <p class="mt-0.5 break-words text-slate-700">{formatProgress(goal.latest_progress)}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     ))}
   </div>
