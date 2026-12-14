@@ -271,31 +271,31 @@ None — no data changes. The theme change is pure CSS/class edits and can be re
 
 #### Automated
 
-- [x] 2.1 Radar helper tests pass, covering angles, band radii and every marker edge case: `npm run test:run`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Type check passes: `npx astro check`
-- [x] 2.4 Build succeeds: `npm run build`
+- [x] 2.1 Radar helper tests pass, covering angles, band radii and every marker edge case: `npm run test:run` — 0fde0be
+- [x] 2.2 Lint passes: `npm run lint` — 0fde0be
+- [x] 2.3 Type check passes: `npx astro check` — 0fde0be
+- [x] 2.4 Build succeeds: `npm run build` — 0fde0be
 
 #### Manual
 
-- [x] 2.5 Summary radar matches the image's layout
-- [x] 2.6 A level change in one browser redraws the assessment-screen radar in another within seconds
-- [x] 2.7 Report radar shows the locked snapshot's levels with `?assessment=<id>`
-- [x] 2.8 Edge cases look right: "not set", inward arrow, green inside blue
-- [x] 2.9 Report radar prints on one page with its colours
+- [x] 2.5 Summary radar matches the image's layout — 0fde0be
+- [x] 2.6 A level change in one browser redraws the assessment-screen radar in another within seconds — 0fde0be
+- [x] 2.7 Report radar shows the locked snapshot's levels with `?assessment=<id>` — 0fde0be
+- [x] 2.8 Edge cases look right: "not set", inward arrow, green inside blue — 0fde0be
+- [x] 2.9 Report radar prints on one page with its colours — 0fde0be
 
 ### Phase 3: Goals-by-dimension board
 
 #### Automated
 
-- [ ] 3.1 Lint passes: `npm run lint`
-- [ ] 3.2 Type check passes: `npx astro check`
-- [ ] 3.3 Tests pass: `npm run test:run`
-- [ ] 3.4 Build succeeds: `npm run build`
+- [x] 3.1 Lint passes: `npm run lint`
+- [x] 3.2 Type check passes: `npx astro check`
+- [x] 3.3 Tests pass: `npm run test:run`
+- [x] 3.4 Build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 3.5 Report board matches the image: title, six icon columns in image order, light-orange columns
-- [ ] 3.6 Every goal appears once in its column, in rank order, with title, owner, status and progress, including closed goals
-- [ ] 3.7 A category without goals shows "No goals"
-- [ ] 3.8 The printed board starts on its own page with colours and stays readable with many goals
+- [x] 3.5 Report board matches the image: title, six icon columns in image order, light-orange columns
+- [x] 3.6 Every goal appears once in its column, in rank order, with title, owner, status and progress, including closed goals
+- [x] 3.7 A category without goals shows "No goals"
+- [x] 3.8 The printed board starts on its own page with colours and stays readable with many goals

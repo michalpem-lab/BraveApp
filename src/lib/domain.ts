@@ -21,6 +21,16 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   people: "People",
 };
 
+// Column order of the report's goals-by-dimension board (follows the design mockup, not CATEGORIES).
+export const BOARD_ORDER = [
+  "technology",
+  "efficiency",
+  "quality",
+  "innovation",
+  "operation",
+  "people",
+] as const satisfies readonly Category[];
+
 export const LEVELS = [1, 2, 3, 4, 5] as const;
 
 export const GOAL_STATUSES = [

@@ -2,6 +2,7 @@
 import { z } from "astro/zod";
 import AppLayout from "@/layouts/AppLayout.astro";
 import AssessmentRadar from "@/components/project/AssessmentRadar";
+import GoalsByCategoryBoard from "@/components/project/GoalsByCategoryBoard.astro";
 import { loadProjectPage, notFound } from "@/lib/page";
 import { categoryTargets } from "@/lib/targets";
 import { idParam } from "@/lib/schemas";
@@ -100,6 +101,15 @@ const generatedAt = formatDateTime(new Date().toISOString());
           );
         })}
       </div>
+    </section>
+
+    <section class="break-before-page [print-color-adjust:exact]">
+      <GoalsByCategoryBoard
+        year={ctx.project.year}
+        projectName={ctx.project.name}
+        goals={goals}
+        members={ctx.members}
+      />
     </section>
 
     <section>
