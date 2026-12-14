@@ -1,10 +1,10 @@
 ---
 change_id: team-access-and-roster
 title: Manager-entered team roster with personal links and re-access
-status: implementing
+status: archived
 created: 2026-12-10
-updated: 2026-12-10
-archived_at: null
+updated: 2026-12-14
+archived_at: 2026-12-14T17:05:12Z
 ---
 
 ## Notes
