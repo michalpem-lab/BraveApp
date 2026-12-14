@@ -323,13 +323,13 @@ Roster sizes are small (6–12 people). Name lookups scan a short array per memb
 - [x] 3.1 Lint passes: `npm run lint`
 - [x] 3.2 Type check passes: `npx astro check`
 - [x] 3.3 Unit and schema tests pass: `npm run test:run`
-- [ ] 3.4 After merge, the `master` pipeline passes including the post-deploy production check
+- [x] 3.4 After merge, the `master` pipeline passes including the post-deploy production check — 2178c88
 
 #### Manual
 
-- [ ] 3.5 Migration applied to hosted Supabase (after a backup point) immediately before merging
-- [ ] 3.6 Manager creates a project with three names and joins as one of them via a personal link
-- [ ] 3.7 Second browser signs the first out; earlier comment keeps the name
-- [ ] 3.8 Reset link and remove work from the Team panel; removed person's goals are unassigned
-- [ ] 3.9 A goal can be assigned to someone who has not joined yet
-- [ ] 3.10 On production: existing project keeps members and owners; test project stops growing
+- [x] 3.5 Migration applied to hosted Supabase (after a backup point) immediately before merging — 2178c88
+- [x] 3.6 Manager creates a project with three names and joins as one of them via a personal link — 2178c88
+- [x] 3.7 Second browser signs the first out; earlier comment keeps the name — 2178c88
+- [x] 3.8 Reset link and remove work from the Team panel; removed person's goals are unassigned — 2178c88
+- [x] 3.9 A goal can be assigned to someone who has not joined yet — 2178c88
+- [x] 3.10 On production: existing project keeps members and owners; test project stops growing — 2178c88
