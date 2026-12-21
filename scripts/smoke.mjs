@@ -70,6 +70,16 @@ async function request(path, { method = "GET", form, cookies = jar } = {}) {
   return { status: response.status, location: response.headers.get("location") ?? "" };
 }
 
+// Returns the rendered HTML as `data`, so `check` predicates can assert on page content.
+async function fetchPage(path, cookies = jar) {
+  const response = await fetch(BASE_URL + path, {
+    redirect: "manual",
+    headers: { Cookie: cookieHeader(cookies), Origin: BASE_URL },
+  });
+  storeCookies(response, cookies);
+  return { status: response.status, data: await response.text() };
+}
+
 async function api(cookies, path, method = "GET", body) {
   const response = await fetch(BASE_URL + path, {
     method,
@@ -228,6 +238,8 @@ const steps = [
 function planningFlowSteps() {
   const state = { projectId: PRODUCTION ? process.env.SMOKE_PROJECT_ID.trim() : undefined };
   const editedBody = `Smoke check ${Date.now()}: light, not written process`;
+  // CI only; plain letters, digits, spaces and a hyphen so Astro's HTML escaping leaves it intact.
+  const postLockBody = `Post-lock wording ${Date.now()}`;
   const p = () => `/api/projects/${state.projectId}`;
   // Report the JSON body in place of a redirect location so failures are self-explanatory.
   // An optional predicate turns a wrong body into a failure (status 0) even when the status code matched.
@@ -460,6 +472,37 @@ function planningFlowSteps() {
             "locked assessment cannot be edited",
             check(() => api(memberJar, `${p()}/assessment/entries/${entries()[0]?.id}`, "PATCH", { currentLevel: 5 })),
             { status: 403 },
+          ],
+          [
+            "member edits a definition after the lock",
+            check(async () => {
+              const list = await api(memberJar, `${p()}/definitions`);
+              const current = list.status === 200 ? list.data?.find?.((d) => d.id === state.definition?.id) : undefined;
+              if (!current) return list.status === 200 ? { status: 404, data: "definition not found" } : list;
+              return api(memberJar, `${p()}/definitions/${current.id}`, "PATCH", {
+                body: postLockBody,
+                expectedUpdatedAt: current.updated_at,
+              });
+            }),
+            { status: 200 },
+          ],
+          [
+            "summary shows the definition changed since lock",
+            check(
+              () => fetchPage(`/p/${state.projectId}`, memberJar),
+              (html) => html.includes("Definitions changed since lock") && html.includes(postLockBody),
+              "expected the changed-definitions section with the new wording",
+            ),
+            { status: 200 },
+          ],
+          [
+            "report shows the definition changed since lock",
+            check(
+              () => fetchPage(`/p/${state.projectId}/report`, memberJar),
+              (html) => html.includes("Definitions changed since lock") && html.includes(postLockBody),
+              "expected the changed-definitions section with the new wording",
+            ),
+            { status: 200 },
           ],
         ]),
 

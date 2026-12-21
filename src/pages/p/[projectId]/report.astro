@@ -1,8 +1,9 @@
 ---
-import { z } from "astro/zod";
 import AppLayout from "@/layouts/AppLayout.astro";
 import AssessmentRadar from "@/components/project/AssessmentRadar";
+import DefinitionChanges from "@/components/project/DefinitionChanges.astro";
 import GoalsByCategoryBoard from "@/components/project/GoalsByCategoryBoard.astro";
+import { diffDefinitions, latestLocked, parseSnapshot } from "@/lib/definition-changes";
 import { loadProjectPage, notFound } from "@/lib/page";
 import { categoryTargets } from "@/lib/targets";
 import { idParam } from "@/lib/schemas";
@@ -21,19 +22,23 @@ const projectId = ctx.project.id;
 
 // ?assessment=<id> shows a locked snapshot with the definitions agreed at lock time.
 const requested = idParam.safeParse(Astro.url.searchParams.get("assessment"));
-const assessment = requested.success
-  ? await getAssessment(supabase, projectId, requested.data)
-  : (await getAssessmentState(supabase, projectId)).draft;
+const requestedAssessment = requested.success ? await getAssessment(supabase, projectId, requested.data) : null;
+if (requested.success && !requestedAssessment) return notFound();
+// The default view needs the project's locks to find the most recent one as the comparison baseline.
+const state = requestedAssessment?.status === "locked" ? null : await getAssessmentState(supabase, projectId);
+const assessment = requestedAssessment ?? state?.draft;
 if (!assessment) return notFound();
 
-const snapshotSchema = z.array(
-  z.object({ category: z.enum(CATEGORIES), level: z.number(), body: z.string() }),
-) satisfies z.ZodType<SnapshotDefinition[]>;
-const snapshot = snapshotSchema.safeParse(assessment.definitions_snapshot);
-const definitions: SnapshotDefinition[] = snapshot.success
-  ? snapshot.data
-  : (await listDefinitions(supabase, projectId)).map(({ category, level, body }) => ({ category, level, body }));
-const goals = await listGoals(supabase, projectId);
+const [currentDefinitions, goals] = await Promise.all([
+  listDefinitions(supabase, projectId),
+  listGoals(supabase, projectId),
+]);
+const snapshot = parseSnapshot(assessment.definitions_snapshot);
+const definitions: SnapshotDefinition[] =
+  snapshot ?? currentDefinitions.map(({ category, level, body }) => ({ category, level, body }));
+const baseline = requestedAssessment?.status === "locked" ? requestedAssessment : latestLocked(state?.locked ?? []);
+const baselineSnapshot = baseline ? parseSnapshot(baseline.definitions_snapshot) : null;
+const definitionChanges = baselineSnapshot ? diffDefinitions(baselineSnapshot, currentDefinitions) : null;
 const generatedAt = formatDateTime(new Date().toISOString());
 ---
 
@@ -102,6 +107,10 @@ const generatedAt = formatDateTime(new Date().toISOString());
         })}
       </div>
     </section>
+
+    {baseline?.locked_at && definitionChanges && (
+      <DefinitionChanges changes={definitionChanges} lockedAt={baseline.locked_at} />
+    )}
 
     <section class="break-before-page">
       <GoalsByCategoryBoard

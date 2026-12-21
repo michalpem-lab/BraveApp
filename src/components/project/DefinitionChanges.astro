@@ -1,0 +1,53 @@
+---
+import { CATEGORIES, CATEGORY_LABELS } from "@/lib/domain";
+import type { DefinitionChange } from "@/lib/definition-changes";
+import { formatDateTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  changes: DefinitionChange[];
+  lockedAt: string;
+  class?: string;
+  headingClass?: string;
+}
+
+const { changes, lockedAt, class: className, headingClass = "text-xl font-semibold" } = Astro.props;
+
+const groups = CATEGORIES.map((category) => ({
+  category,
+  changes: changes.filter((change) => change.category === category),
+})).filter((group) => group.changes.length > 0);
+---
+
+<section class={cn(className)}>
+  <h2 class={cn("mb-1", headingClass)}>Definitions changed since lock</h2>
+  <p class="mb-3 text-sm text-slate-600">Locked {formatDateTime(lockedAt)}</p>
+  {groups.length === 0 ? (
+    <p class="text-sm text-slate-600">No definitions have changed since this lock.</p>
+  ) : (
+    <div class="space-y-4">
+      {groups.map((group) => (
+        <div class="break-inside-avoid">
+          <h3 class="mb-1 font-semibold">{CATEGORY_LABELS[group.category]}</h3>
+          <ul class="space-y-2 text-sm">
+            {group.changes.map((change) => (
+              <li class="break-inside-avoid border-t border-slate-100 pt-2">
+                <p class="mb-1 font-medium">Level {change.level}</p>
+                <div class="grid gap-2 sm:grid-cols-2 print:grid-cols-2">
+                  <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Agreed at lock</p>
+                    <p class="break-words whitespace-pre-line">{change.agreed}</p>
+                  </div>
+                  <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase">Now</p>
+                    <p class="break-words whitespace-pre-line">{change.current}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
