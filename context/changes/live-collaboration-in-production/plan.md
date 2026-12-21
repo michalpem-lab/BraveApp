@@ -284,5 +284,5 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 #### Manual
 
 - [x] 3.4 Two devices (manager plus anonymous member) see each other's definition, assessment, goal, ranking and progress changes within a few seconds
-- [ ] 3.5 Roadmap unknowns answered in `change.md` Notes: anonymous delivery and DELETE behaviour
-- [ ] 3.6 After the production deploy the "Verify production" CI step is green with the Realtime step reported
+- [x] 3.5 Roadmap unknowns answered in `change.md` Notes: anonymous delivery and DELETE behaviour
+- [x] 3.6 After the production deploy the "Verify production" CI step is green with the Realtime step reported
