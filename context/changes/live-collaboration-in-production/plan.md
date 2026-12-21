@@ -277,7 +277,7 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 
 #### Automated
 
-- [x] 3.1 Lint and types pass: `npm run lint` and `npx astro check`
+- [x] 3.1 Lint and types pass: `npm run lint` and `npx astro check` — b12ac51
 - [ ] 3.2 The Realtime step passes locally against the production test project (command in Phase 3)
 - [ ] 3.3 CI smoke (local Supabase, no Realtime) still passes unchanged: `npm run smoke`
 
