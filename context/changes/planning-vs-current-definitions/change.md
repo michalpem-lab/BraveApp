@@ -1,7 +1,7 @@
 ---
 change_id: planning-vs-current-definitions
 title: Planning-time vs current definitions
-status: implementing
+status: implemented
 created: 2026-12-21
 updated: 2026-12-21
 archived_at: null

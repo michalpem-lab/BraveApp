@@ -190,16 +190,16 @@ None. Existing locked assessments already carry `definitions_snapshot`; an asses
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm run test:run`
-- [x] 2.2 Type check passes: `npx astro check`
-- [x] 2.3 Lint passes: `npm run lint`
-- [x] 2.4 Build passes: `npm run build`
-- [ ] 2.5 Smoke passes against a local build with local Supabase, including the new step: `npm run smoke`
+- [x] 2.1 Unit tests pass: `npm run test:run` — adc0df0
+- [x] 2.2 Type check passes: `npx astro check` — adc0df0
+- [x] 2.3 Lint passes: `npm run lint` — adc0df0
+- [x] 2.4 Build passes: `npm run build` — adc0df0
+- [x] 2.5 Smoke passes against a local build with local Supabase, including the new step: `npm run smoke` — adc0df0
 
 #### Manual
 
-- [x] 2.6 After lock and a definition edit, the summary shows the level with agreed and current wording side by side under its category
-- [x] 2.7 The default report shows the same section; a report opened from "Locked snapshots" compares that snapshot to today's wording
-- [x] 2.8 With two locks, the summary compares to the second one only
-- [x] 2.9 With nothing locked the section is absent; with a lock and no later edits it shows the "No definitions have changed" line
-- [x] 2.10 Print preview of the report keeps each category group together and fits a handful of changes on one page
+- [x] 2.6 After lock and a definition edit, the summary shows the level with agreed and current wording side by side under its category — adc0df0
+- [x] 2.7 The default report shows the same section; a report opened from "Locked snapshots" compares that snapshot to today's wording — adc0df0
+- [x] 2.8 With two locks, the summary compares to the second one only — adc0df0
+- [x] 2.9 With nothing locked the section is absent; with a lock and no later edits it shows the "No definitions have changed" line — adc0df0
+- [x] 2.10 Print preview of the report keeps each category group together and fits a handful of changes on one page — adc0df0
