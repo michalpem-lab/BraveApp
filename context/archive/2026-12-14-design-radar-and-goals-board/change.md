@@ -1,10 +1,10 @@
 ---
 change_id: design-radar-and-goals-board
 title: Assessment radar and goals-by-dimension board from the design images
-status: impl_reviewed
+status: archived
 created: 2026-12-14
 updated: 2026-12-14
-archived_at: null
+archived_at: 2026-12-14T19:16:21Z
 ---
 
 ## Notes

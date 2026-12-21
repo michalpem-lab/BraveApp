@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly details?: unknown,
   ) {
     super(message);
   }
@@ -24,7 +25,8 @@ export async function apiFetch<T = unknown>(
       payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
         ? payload.error
         : `Request failed (${response.status})`;
-    throw new ApiError(response.status, message);
+    const details = payload && typeof payload === "object" && "details" in payload ? payload.details : undefined;
+    throw new ApiError(response.status, message, details);
   }
   return payload as T;
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { REALTIME_SUBSCRIBE_STATES } from "@supabase/supabase-js";
 import { getBrowserClient } from "@/lib/supabase-browser";
 import { apiFetch } from "@/lib/client-api";
 
@@ -12,11 +13,14 @@ export type LiveTable =
   | "goal_comments";
 
 const POLL_INTERVAL_MS = 15_000;
+const SAFETY_POLL_MS = 60_000;
 const DEBOUNCE_MS = 200;
 
 /**
  * Keeps server data fresh: Realtime change events (filtered to the project, RLS-scoped) trigger a refetch
- * of `url`. Falls back to polling when the browser Supabase client is not configured.
+ * of `url`, as does every (re)subscription of the channel. A slow safety poll covers events Realtime never
+ * delivered (e.g. DELETEs, which a project filter may not match). Falls back to faster polling when the
+ * browser Supabase client is not configured.
  */
 export function useLiveResource<T>(url: string, initial: T, projectId: string, tables: readonly LiveTable[]) {
   const [data, setData] = useState<T>(initial);
@@ -61,9 +65,13 @@ export function useLiveResource<T>(url: string, initial: T, projectId: string, t
         scheduleRefresh,
       );
     }
-    channel.subscribe();
+    channel.subscribe((status) => {
+      if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) scheduleRefresh();
+    });
+    const safetyPoll = setInterval(scheduleRefresh, SAFETY_POLL_MS);
 
     return () => {
+      clearInterval(safetyPoll);
       document.removeEventListener("visibilitychange", onVisible);
       if (timer.current) clearTimeout(timer.current);
       void supabase.removeChannel(channel);

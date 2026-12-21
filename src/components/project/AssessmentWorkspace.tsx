@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLiveResource } from "@/components/hooks/useLiveResource";
 import AssessmentRadar from "@/components/project/AssessmentRadar";
 import { ErrorNote, inputClass, MANAGER_ONLY_HINT } from "@/components/project/ui";
-import { apiFetch } from "@/lib/client-api";
+import { ApiError, apiFetch } from "@/lib/client-api";
 import { CATEGORIES, CATEGORY_LABELS, LEVELS, type Category } from "@/lib/domain";
 import { formatDateTime, memberName } from "@/lib/format";
 import { categoryTargets } from "@/lib/targets";
@@ -16,6 +16,22 @@ interface Props {
   members: Member[];
   initialDefinitions: LevelDefinition[];
   initialAssessment: AssessmentState;
+}
+
+type DefinitionSaveResult = { kind: "saved" } | { kind: "failed" } | { kind: "conflict"; current: LevelDefinition };
+
+type SaveDefinition = (id: string, body: string, expectedUpdatedAt: string) => Promise<DefinitionSaveResult>;
+
+function isLevelDefinition(value: unknown): value is LevelDefinition {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    "body" in value &&
+    typeof value.body === "string" &&
+    "updated_at" in value &&
+    typeof value.updated_at === "string"
+  );
 }
 
 type EntryPatch = Partial<{
@@ -42,15 +58,24 @@ export default function AssessmentWorkspace({
   const draft = assessment.data.draft;
   const complete = draft?.entries.every((e) => e.current_level !== null && e.target_level !== null) ?? false;
 
-  async function saveDefinition(id: string, body: string) {
+  async function saveDefinition(id: string, body: string, expectedUpdatedAt: string): Promise<DefinitionSaveResult> {
     try {
-      const updated = await apiFetch<LevelDefinition>(`${base}/definitions/${id}`, { method: "PATCH", body: { body } });
+      const updated = await apiFetch<LevelDefinition>(`${base}/definitions/${id}`, {
+        method: "PATCH",
+        body: { body, expectedUpdatedAt },
+      });
       definitions.setData((prev) => prev.map((d) => (d.id === id ? updated : d)));
       setError(null);
-      return true;
+      return { kind: "saved" };
     } catch (err) {
+      if (err instanceof ApiError && err.status === 409 && isLevelDefinition(err.details)) {
+        const current = err.details;
+        definitions.setData((prev) => prev.map((d) => (d.id === id ? current : d)));
+        setError(null);
+        return { kind: "conflict", current };
+      }
       setError(err instanceof Error ? err.message : "Could not save the definition");
-      return false;
+      return { kind: "failed" };
     }
   }
 
@@ -156,7 +181,7 @@ interface CategoryCardProps {
   members: Member[];
   definitions: LevelDefinition[];
   entry: AssessmentEntry | null;
-  onSaveDefinition: (id: string, body: string) => Promise<boolean>;
+  onSaveDefinition: SaveDefinition;
   onSaveEntry: (entryId: string, patch: EntryPatch) => Promise<boolean>;
 }
 
@@ -266,10 +291,13 @@ function DefinitionCell({
   definition: LevelDefinition;
   projectId: string;
   members: Member[];
-  onSave: (id: string, body: string) => Promise<boolean>;
+  onSave: SaveDefinition;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(definition.body);
+  // The version the text is based on; captured when editing starts because live updates replace `definition`.
+  const [baseUpdatedAt, setBaseUpdatedAt] = useState(definition.updated_at);
+  const [conflict, setConflict] = useState<LevelDefinition | null>(null);
   const [history, setHistory] = useState<LevelDefinitionVersion[] | null>(null);
 
   async function toggleHistory() {
@@ -279,6 +307,48 @@ function DefinitionCell({
     }
     setHistory(
       await apiFetch<LevelDefinitionVersion[]>(`/api/projects/${projectId}/definitions/${definition.id}/versions`),
+    );
+  }
+
+  if (editing && conflict) {
+    return (
+      <div role="alert" className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3">
+        <p className="text-sm font-medium text-amber-900">
+          Changed by {conflict.updated_by ? memberName(members, conflict.updated_by) : "someone"} at{" "}
+          {formatDateTime(conflict.updated_at)}
+        </p>
+        <div>
+          <p className="text-xs font-medium text-slate-500 uppercase">Their wording</p>
+          <p className="whitespace-pre-line">{conflict.body}</p>
+        </div>
+        <div>
+          <p className="text-xs font-medium text-slate-500 uppercase">Your text</p>
+          <p className="whitespace-pre-line">{text}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            type="button"
+            onClick={() => {
+              setBaseUpdatedAt(conflict.updated_at);
+              setConflict(null);
+            }}
+          >
+            Keep editing mine
+          </Button>
+          <Button
+            size="sm"
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setConflict(null);
+              setEditing(false);
+            }}
+          >
+            Use theirs
+          </Button>
+        </div>
+      </div>
     );
   }
 
@@ -301,8 +371,9 @@ function DefinitionCell({
             type="button"
             disabled={!text.trim()}
             onClick={() =>
-              void onSave(definition.id, text).then((ok) => {
-                if (ok) setEditing(false);
+              void onSave(definition.id, text, baseUpdatedAt).then((result) => {
+                if (result.kind === "saved") setEditing(false);
+                else if (result.kind === "conflict") setConflict(result.current);
               })
             }
           >
@@ -332,6 +403,8 @@ function DefinitionCell({
           className="hover:text-brand-700 inline-flex items-center gap-1"
           onClick={() => {
             setText(definition.body);
+            setBaseUpdatedAt(definition.updated_at);
+            setConflict(null);
             setEditing(true);
           }}
         >
