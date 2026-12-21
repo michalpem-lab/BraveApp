@@ -1,4 +1,4 @@
-import { fromPostgrest } from "@/lib/api";
+import { fromPostgrest, HttpError } from "@/lib/api";
 import type { TypedSupabaseClient } from "@/lib/supabase";
 import type { LevelDefinition, LevelDefinitionVersion } from "@/types";
 
@@ -18,16 +18,28 @@ export async function updateDefinition(
   projectId: string,
   definitionId: string,
   body: string,
+  expectedUpdatedAt: string,
 ): Promise<LevelDefinition> {
   const { data, error } = await supabase
     .from("level_definitions")
     .update({ body })
     .eq("id", definitionId)
     .eq("project_id", projectId)
+    .eq("updated_at", expectedUpdatedAt)
     .select()
-    .single();
+    .maybeSingle();
   if (error) throw fromPostgrest(error);
-  return data;
+  if (data) return data;
+
+  const { data: current, error: readError } = await supabase
+    .from("level_definitions")
+    .select("*")
+    .eq("id", definitionId)
+    .eq("project_id", projectId)
+    .maybeSingle();
+  if (readError) throw fromPostgrest(readError);
+  if (!current) throw new HttpError(404, "Definition not found");
+  throw new HttpError(409, "This definition was changed by someone else", current);
 }
 
 export async function listDefinitionVersions(

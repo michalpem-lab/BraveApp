@@ -249,29 +249,29 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 
 #### Automated
 
-- [x] 1.1 Type check passes: `npx astro check`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Existing tests pass: `npm run test:run`
+- [x] 1.1 Type check passes: `npx astro check` — 5f937df
+- [x] 1.2 Lint passes: `npm run lint` — 5f937df
+- [x] 1.3 Existing tests pass: `npm run test:run` — 5f937df
 
 #### Manual
 
-- [x] 1.4 Offline for 30s then back online updates the goal list without a reload
-- [x] 1.5 A comment deleted in another browser disappears from an open goal page within about 60s
+- [x] 1.4 Offline for 30s then back online updates the goal list without a reload — 5f937df
+- [x] 1.5 A comment deleted in another browser disappears from an open goal page within about 60s — 5f937df
 
 ### Phase 2: Stale-save protection for level definitions
 
 #### Automated
 
-- [ ] 2.1 Schema cases pass: `npm run test:run`
-- [ ] 2.2 Type check passes: `npx astro check`
-- [ ] 2.3 Lint passes: `npm run lint`
+- [x] 2.1 Schema cases pass: `npm run test:run`
+- [x] 2.2 Type check passes: `npx astro check`
+- [x] 2.3 Lint passes: `npm run lint`
 - [ ] 2.4 Smoke passes against a local build with local Supabase, including the stale-save step: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.5 Two browsers on the same definition: the second save shows the conflict panel with both versions and loses nothing
-- [ ] 2.6 "Keep editing mine" saves successfully; "Use theirs" closes the editor with their wording shown
-- [ ] 2.7 A single editor saving repeatedly never sees a conflict
+- [x] 2.5 Two browsers on the same definition: the second save shows the conflict panel with both versions and loses nothing
+- [x] 2.6 "Keep editing mine" saves successfully; "Use theirs" closes the editor with their wording shown
+- [x] 2.7 A single editor saving repeatedly never sees a conflict
 
 ### Phase 3: Live delivery proven in production
 

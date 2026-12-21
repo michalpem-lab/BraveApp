@@ -4,8 +4,24 @@ import {
   createProjectSchema,
   joinProjectSchema,
   progressUpdateSchema,
+  updateDefinitionSchema,
   updateGoalSchema,
 } from "@/lib/schemas";
+
+describe("updateDefinitionSchema", () => {
+  it("accepts the body with a microsecond updated_at token and keeps it untouched", () => {
+    const expectedUpdatedAt = "2026-12-21T10:00:00.123456+00:00";
+    const result = updateDefinitionSchema.safeParse({ body: "Light process", expectedUpdatedAt });
+    expect(result.success && result.data).toEqual({ body: "Light process", expectedUpdatedAt });
+  });
+
+  it("rejects a missing or malformed base version", () => {
+    expect(updateDefinitionSchema.safeParse({ body: "Light process" }).success).toBe(false);
+    expect(updateDefinitionSchema.safeParse({ body: "Light process", expectedUpdatedAt: "yesterday" }).success).toBe(
+      false,
+    );
+  });
+});
 
 describe("progressUpdateSchema", () => {
   it("rejects an update without any objective number", () => {

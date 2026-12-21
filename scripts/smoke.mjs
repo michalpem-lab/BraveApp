@@ -249,15 +249,46 @@ function planningFlowSteps() {
     ],
     [
       "member edits a level definition",
-      check(() => api(memberJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", { body: editedBody })),
+      check(() =>
+        api(memberJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", {
+          body: editedBody,
+          expectedUpdatedAt: state.definition?.updated_at,
+        }),
+      ),
       { status: 200 },
     ],
     [
       "definition history keeps both versions",
       check(
-        () => api(managerJar, `${p()}/definitions/${state.definition?.id}/versions`),
+        async () => {
+          const res = await api(managerJar, `${p()}/definitions/${state.definition?.id}/versions`);
+          state.versionCount = Array.isArray(res.data) ? res.data.length : undefined;
+          return res;
+        },
         (data) => Array.isArray(data) && data.length >= 2 && data[0]?.body === editedBody,
         "expected >= 2 versions, newest first",
+      ),
+      { status: 200 },
+    ],
+    [
+      "stale definition save is rejected with the current version",
+      check(
+        () =>
+          api(managerJar, `${p()}/definitions/${state.definition?.id}`, "PATCH", {
+            body: `Stale overwrite ${Date.now()}`,
+            expectedUpdatedAt: state.definition?.updated_at,
+          }),
+        (data) => data?.details?.body === editedBody,
+        "expected the member's edited text in details",
+      ),
+      { status: 409 },
+    ],
+    [
+      "rejected stale save leaves the history untouched",
+      check(
+        () => api(managerJar, `${p()}/definitions/${state.definition?.id}/versions`),
+        (data) => Array.isArray(data) && data.length === state.versionCount && data[0]?.body === editedBody,
+        "expected the version count and newest wording to be unchanged",
       ),
       { status: 200 },
     ],
@@ -490,11 +521,16 @@ function planningFlowSteps() {
       ? [
           [
             "manager restores the edited definition",
-            check(() =>
-              state.definition && state.originalBody
-                ? api(managerJar, `${p()}/definitions/${state.definition.id}`, "PATCH", { body: state.originalBody })
-                : { status: 200, data: "nothing to restore" },
-            ),
+            check(async () => {
+              if (!state.definition || !state.originalBody) return { status: 200, data: "nothing to restore" };
+              const list = await api(managerJar, `${p()}/definitions`);
+              const current = list.status === 200 ? list.data?.find?.((d) => d.id === state.definition.id) : undefined;
+              if (!current) return list.status === 200 ? { status: 404, data: "definition not found" } : list;
+              return api(managerJar, `${p()}/definitions/${state.definition.id}`, "PATCH", {
+                body: state.originalBody,
+                expectedUpdatedAt: current.updated_at,
+              });
+            }),
             { status: 200 },
           ],
           [

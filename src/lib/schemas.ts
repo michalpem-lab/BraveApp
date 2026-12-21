@@ -30,6 +30,8 @@ export const renameMemberSchema = z.object({
 
 export const updateDefinitionSchema = z.object({
   body: trimmed(2000).min(1, "Definition cannot be empty"),
+  // Opaque version token: the updated_at string exactly as the API returned it (microsecond precision).
+  expectedUpdatedAt: z.iso.datetime({ offset: true }),
 });
 
 export const updateAssessmentEntrySchema = z
