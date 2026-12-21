@@ -6,7 +6,7 @@ This file holds architecture and environment detail. Rules, commands, and conven
 
 - `npm run preview`: preview the production build.
 - `npm run format`: Prettier (with prettier-plugin-astro and prettier-plugin-tailwindcss).
-- `npm run smoke`: runs `scripts/smoke.mjs` against `BASE_URL` (default `http://localhost:4321`). Run it after dependency upgrades; CI runs it against the production preview with a local Supabase. `SMOKE_MODE=production` (with `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD`, `SMOKE_PROJECT_ID`) signs in a confirmed test manager and runs the flow inside that one dedicated test project, without locking, deleting its goals afterwards; never point it at a real team's project.
+- `npm run smoke`: runs `scripts/smoke.mjs` against `BASE_URL` (default `http://localhost:4321`). Run it after dependency upgrades; CI runs it against the production preview with a local Supabase. `SMOKE_MODE=production` (with `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD`, `SMOKE_PROJECT_ID`) signs in a confirmed test manager and runs the flow inside that one dedicated test project, without locking, deleting its goals afterwards, and adds a Realtime step: manager and member sockets (via `SMOKE_SUPABASE_URL` and `SMOKE_SUPABASE_ANON_KEY`, skipped with a warning when absent) must receive each other's definition edit and comment; never point it at a real team's project.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members`
 - Env vars: `SUPABASE_URL`, `SUPABASE_KEY`, optional `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` (Realtime; without them islands poll). Copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev; `.dev.vars` is gitignored.
 - Migrations are not applied by CI: apply new files in `supabase/migrations/` to the hosted project by hand (SQL editor or `npx supabase db push`) right before merging the code that needs them, after taking a backup point.
 - Deploy: `npm run deploy` (build + `wrangler deploy`); CI auto-deploys `master` when the `CLOUDFLARE_API_TOKEN` secret is set. Live URL: https://braveapp.teamgoals.workers.dev
-- Post-deploy check: after each deploy CI runs `SMOKE_MODE=production npm run smoke` against the live URL; if it fails twice it runs `wrangler rollback` and the run goes red. It is skipped with a warning unless the GitHub secrets `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD` (a manager account with confirmed email) and `SMOKE_PROJECT_ID` (a project that account manages, used only for this check) are set.
+- Post-deploy check: after each deploy CI runs `SMOKE_MODE=production npm run smoke` against the live URL; if it fails twice it runs `wrangler rollback` and the run goes red. It is skipped with a warning unless the GitHub secrets `SMOKE_MANAGER_EMAIL`, `SMOKE_MANAGER_PASSWORD` (a manager account with confirmed email) and `SMOKE_PROJECT_ID` (a project that account manages, used only for this check) are set. The same step also proves live delivery over Realtime and gets `SMOKE_SUPABASE_URL` and `SMOKE_SUPABASE_ANON_KEY` from the existing `SUPABASE_URL`/`SUPABASE_KEY` secrets (skipped with a warning when absent); a Realtime socket that cannot authenticate or subscribe exits 2 (no rollback), a missing event exits 1.
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
 ## Zestaw narzędzi AI 10xDevs — Moduł 2, Lekcja 1

@@ -1,9 +1,14 @@
 // Smoke test: proves the built app, the Cloudflare adapter and the Supabase auth flow still work together.
-// Zero dependencies on purpose. Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
+// Only dependency: @supabase/supabase-js, used by the production-only Realtime check.
+// Run against a live server: BASE_URL=http://localhost:4321 node scripts/smoke.mjs
 //
 // SMOKE_MODE=ci (default) signs up a fresh manager and builds a throwaway project, including a one-way lock.
 // SMOKE_MODE=production signs in a pre-confirmed test manager and works inside one dedicated test project:
 // it never locks, removes leftover goals first, and restores what it changed so the project stays reusable.
+// It also proves live delivery: with SMOKE_SUPABASE_URL and SMOKE_SUPABASE_ANON_KEY set, a manager and a member
+// WebSocket subscribe through Supabase Realtime and must see each other's edits (skipped with a warning otherwise).
+
+import { createClient } from "@supabase/supabase-js";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:4321";
 const MODE = process.env.SMOKE_MODE ?? "ci";
@@ -88,6 +93,96 @@ async function api(cookies, path, method = "GET", body) {
   return { status: response.status, data };
 }
 
+const REALTIME_TIMEOUT_MS = 10_000;
+const REALTIME_TABLES = ["level_definitions", "goal_comments"];
+
+// The browser session lives in sb-<ref>-auth-token (possibly split into .0, .1 chunks) as "base64-" + base64url(JSON).
+function accessTokenFrom(cookies) {
+  const chunks = [];
+  for (const [name, value] of cookies) {
+    const match = /^sb-.+-auth-token(?:\.(\d+))?$/.exec(name);
+    if (match) chunks.push([Number(match[1] ?? 0), decodeURIComponent(value)]);
+  }
+  chunks.sort((a, b) => a[0] - b[0]);
+  const raw = chunks.map(([, value]) => value).join("");
+  try {
+    const json = raw.startsWith("base64-") ? Buffer.from(raw.slice(7), "base64url").toString("utf8") : raw;
+    const token = JSON.parse(json).access_token;
+    return typeof token === "string" && token ? token : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Opens a Realtime socket authenticated as one session and resolves once the project-filtered channel is SUBSCRIBED.
+// The socket is registered in `sockets` before subscribing so a failed attempt is still closed later.
+async function openRealtimeSocket({ url, key, token, projectId, label, sockets }) {
+  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  await client.realtime.setAuth(token);
+  const socket = { client, channel: undefined, events: [], listeners: new Set() };
+  sockets.push(socket);
+  socket.channel = client.channel(`smoke:${label}:${Date.now()}`);
+  for (const table of REALTIME_TABLES) {
+    socket.channel.on(
+      "postgres_changes",
+      { event: "*", schema: "public", table, filter: `project_id=eq.${projectId}` },
+      (payload) => {
+        const event = { table, type: payload.eventType, new: payload.new, old: payload.old };
+        socket.events.push(event);
+        for (const listener of socket.listeners) listener(event);
+      },
+    );
+  }
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("channel never reached SUBSCRIBED")), REALTIME_TIMEOUT_MS);
+    socket.channel.subscribe((status, error) => {
+      if (status === "SUBSCRIBED") {
+        clearTimeout(timer);
+        resolve();
+      } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
+        clearTimeout(timer);
+        reject(new Error(`channel ${status}${error ? `: ${error.message}` : ""}`));
+      }
+    });
+  });
+  return socket;
+}
+
+// Resolves with the first matching event (also one that already arrived) and rejects after the timeout.
+function waitForEvent(socket, predicate, timeoutMs = REALTIME_TIMEOUT_MS) {
+  return new Promise((resolve, reject) => {
+    const seen = socket.events.find(predicate);
+    if (seen) {
+      resolve(seen);
+      return;
+    }
+    const timer = setTimeout(() => {
+      socket.listeners.delete(onEvent);
+      reject(new Error(`no matching event within ${timeoutMs / 1000}s`));
+    }, timeoutMs);
+    function onEvent(event) {
+      if (!predicate(event)) return;
+      clearTimeout(timer);
+      socket.listeners.delete(onEvent);
+      resolve(event);
+    }
+    socket.listeners.add(onEvent);
+  });
+}
+
+// Never rejects: a missing event is a failed assertion for the caller to report, not an unhandled rejection.
+function eventArrives(socket, predicate, timeoutMs) {
+  return waitForEvent(socket, predicate, timeoutMs).then(
+    () => true,
+    () => false,
+  );
+}
+
+async function closeRealtimeSocket({ client, channel }) {
+  if (channel) await client.removeChannel(channel);
+  await client.realtime.disconnect();
+}
+
 const steps = [
   ["home renders", () => request("/"), { status: 200 }],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }],
@@ -140,6 +235,14 @@ function planningFlowSteps() {
     };
   const entries = () => state.assessment?.entries ?? [];
   const goal = (id) => `${p()}/goals/${id}`;
+  const realtimeUrl = process.env.SMOKE_SUPABASE_URL?.trim();
+  const realtimeKey = process.env.SMOKE_SUPABASE_ANON_KEY?.trim();
+  const realtimeEnabled = PRODUCTION && Boolean(realtimeUrl && realtimeKey);
+  if (PRODUCTION && !realtimeEnabled) {
+    console.warn("WARN  Realtime check skipped: SMOKE_SUPABASE_URL and SMOKE_SUPABASE_ANON_KEY are not both set");
+  }
+  const sockets = [];
+  const live = {};
 
   return [
     PRODUCTION
@@ -446,6 +549,106 @@ function planningFlowSteps() {
       { status: 200 },
     ],
 
+    // Live delivery in production: what one session changes through the API reaches the other session's socket.
+    // Sockets that cannot authenticate or subscribe are a setup failure (exit 2), a missing event is a real failure.
+    ...(realtimeEnabled
+      ? [
+          [
+            "manager and member sockets authenticate and subscribe to Realtime",
+            check(async () => {
+              const managerToken = accessTokenFrom(managerJar);
+              const memberToken = accessTokenFrom(memberJar);
+              if (!managerToken || !memberToken) return { status: 0, data: "no session token in the cookie jars" };
+              try {
+                const common = { url: realtimeUrl, key: realtimeKey, projectId: state.projectId, sockets };
+                live.manager = await openRealtimeSocket({ ...common, token: managerToken, label: "manager" });
+                live.member = await openRealtimeSocket({ ...common, token: memberToken, label: "member" });
+              } catch (error) {
+                return { status: 0, data: `subscribe failed: ${error.message}` };
+              }
+              return { status: 200, data: "both sockets subscribed" };
+            }),
+            { status: 200 },
+            { setup: true },
+          ],
+          [
+            "member receives the manager's definition edit over Realtime",
+            check(async () => {
+              if (!live.member) return { status: 0, data: "member socket not available" };
+              const list = await api(managerJar, `${p()}/definitions`);
+              const current = list.status === 200 ? list.data?.find?.((d) => d.id === state.definition?.id) : undefined;
+              if (!current) return list.status === 200 ? { status: 404, data: "definition not found" } : list;
+              const liveBody = `${editedBody} (live)`;
+              const received = eventArrives(
+                live.member,
+                (e) => e.table === "level_definitions" && e.type === "UPDATE" && e.new?.body === liveBody,
+              );
+              const edit = await api(managerJar, `${p()}/definitions/${current.id}`, "PATCH", {
+                body: liveBody,
+                expectedUpdatedAt: current.updated_at,
+              });
+              if (edit.status !== 200) return edit;
+              try {
+                return (await received)
+                  ? { status: 200, data: "member received the UPDATE" }
+                  : { status: 0, data: `no UPDATE event within ${REALTIME_TIMEOUT_MS / 1000}s` };
+              } finally {
+                // If this restore fails, the production cleanup step below resets the wording anyway.
+                const restore = await api(managerJar, `${p()}/definitions/${current.id}`, "PATCH", {
+                  body: current.body,
+                  expectedUpdatedAt: edit.data?.updated_at,
+                });
+                if (restore.status !== 200) {
+                  console.warn(`WARN  Realtime check could not restore the definition (${restore.status})`);
+                }
+              }
+            }),
+            { status: 200 },
+          ],
+          [
+            "manager receives the member's comment over Realtime",
+            check(async () => {
+              if (!live.manager) return { status: 0, data: "manager socket not available" };
+              const text = `Realtime smoke ${Date.now()}`;
+              const received = eventArrives(
+                live.manager,
+                (e) => e.table === "goal_comments" && e.type === "INSERT" && e.new?.body === text,
+              );
+              const res = await api(memberJar, `${goal(state.goalId)}/comments`, "POST", { body: text });
+              if (res.status !== 201) return res;
+              state.liveCommentId = res.data?.id;
+              return (await received)
+                ? { status: 201, data: "manager received the INSERT" }
+                : { status: 0, data: `no INSERT event within ${REALTIME_TIMEOUT_MS / 1000}s` };
+            }),
+            { status: 201 },
+          ],
+          [
+            "member removes the realtime comment (DELETE event is informational)",
+            check(async () => {
+              if (!state.liveCommentId) return { status: 200, data: "no comment to remove" };
+              const id = state.liveCommentId;
+              const isDelete = (e) => e.table === "goal_comments" && e.type === "DELETE" && e.old?.id === id;
+              const seen = live.manager ? eventArrives(live.manager, isDelete, 3000) : Promise.resolve(false);
+              const res = await api(memberJar, `${goal(state.goalId)}/comments/${id}`, "DELETE");
+              if (res.status !== 200) return res;
+              console.log(`INFO  comment DELETE event ${(await seen) ? "arrived" : "did not arrive (not required)"}`);
+              return res;
+            }),
+            { status: 200 },
+          ],
+          [
+            "realtime sockets are closed",
+            check(async () => {
+              const results = await Promise.allSettled(sockets.map(closeRealtimeSocket));
+              const failed = results.filter((r) => r.status === "rejected").length;
+              return { status: failed ? 0 : 200, data: `${sockets.length} socket(s) closed, ${failed} failed` };
+            }),
+            { status: 200 },
+          ],
+        ]
+      : []),
+
     // Manager-only status (FR-012).
     [
       "member cannot change goal status",
@@ -571,10 +774,12 @@ for (const [name, run, expected, { setup = false } = {}] of steps) {
 }
 
 console.log(failed ? `\n${failed} step(s) failed` : "\nAll smoke steps passed");
-// Exit 2 in production means the check itself could not sign in or reach the test project (bad SMOKE_* secrets),
-// so the deploy workflow must not roll back a release it never got to verify.
+// Exit 2 in production means the check itself could not sign in, reach the test project or open an authenticated
+// Realtime socket (bad SMOKE_* secrets), so the deploy workflow must not roll back a release it never got to verify.
 if (PRODUCTION && setupFailed) {
-  console.log("Setup failed: check SMOKE_MANAGER_EMAIL, SMOKE_MANAGER_PASSWORD and SMOKE_PROJECT_ID.");
+  console.log(
+    "Setup failed: check SMOKE_MANAGER_EMAIL, SMOKE_MANAGER_PASSWORD, SMOKE_PROJECT_ID and the Realtime credentials (SMOKE_SUPABASE_URL, SMOKE_SUPABASE_ANON_KEY).",
+  );
   process.exit(2);
 }
 process.exit(failed ? 1 : 0);

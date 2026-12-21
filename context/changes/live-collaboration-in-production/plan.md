@@ -262,22 +262,22 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 
 #### Automated
 
-- [x] 2.1 Schema cases pass: `npm run test:run`
-- [x] 2.2 Type check passes: `npx astro check`
-- [x] 2.3 Lint passes: `npm run lint`
+- [x] 2.1 Schema cases pass: `npm run test:run` — 74c61bd
+- [x] 2.2 Type check passes: `npx astro check` — 74c61bd
+- [x] 2.3 Lint passes: `npm run lint` — 74c61bd
 - [ ] 2.4 Smoke passes against a local build with local Supabase, including the stale-save step: `npm run smoke`
 
 #### Manual
 
-- [x] 2.5 Two browsers on the same definition: the second save shows the conflict panel with both versions and loses nothing
-- [x] 2.6 "Keep editing mine" saves successfully; "Use theirs" closes the editor with their wording shown
-- [x] 2.7 A single editor saving repeatedly never sees a conflict
+- [x] 2.5 Two browsers on the same definition: the second save shows the conflict panel with both versions and loses nothing — 74c61bd
+- [x] 2.6 "Keep editing mine" saves successfully; "Use theirs" closes the editor with their wording shown — 74c61bd
+- [x] 2.7 A single editor saving repeatedly never sees a conflict — 74c61bd
 
 ### Phase 3: Live delivery proven in production
 
 #### Automated
 
-- [ ] 3.1 Lint and types pass: `npm run lint` and `npx astro check`
+- [x] 3.1 Lint and types pass: `npm run lint` and `npx astro check`
 - [ ] 3.2 The Realtime step passes locally against the production test project (command in Phase 3)
 - [ ] 3.3 CI smoke (local Supabase, no Realtime) still passes unchanged: `npm run smoke`
 
