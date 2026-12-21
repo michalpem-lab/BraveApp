@@ -265,7 +265,7 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 - [x] 2.1 Schema cases pass: `npm run test:run` — 74c61bd
 - [x] 2.2 Type check passes: `npx astro check` — 74c61bd
 - [x] 2.3 Lint passes: `npm run lint` — 74c61bd
-- [ ] 2.4 Smoke passes against a local build with local Supabase, including the stale-save step: `npm run smoke`
+- [x] 2.4 Smoke passes against a local build with local Supabase, including the stale-save step: `npm run smoke`
 
 #### Manual
 
@@ -278,11 +278,11 @@ No database change. Because `expectedUpdatedAt` is required, a browser tab opene
 #### Automated
 
 - [x] 3.1 Lint and types pass: `npm run lint` and `npx astro check` — b12ac51
-- [ ] 3.2 The Realtime step passes locally against the production test project (command in Phase 3)
-- [ ] 3.3 CI smoke (local Supabase, no Realtime) still passes unchanged: `npm run smoke`
+- [x] 3.2 The Realtime step passes locally against the production test project (command in Phase 3)
+- [x] 3.3 CI smoke (local Supabase, no Realtime) still passes unchanged: `npm run smoke`
 
 #### Manual
 
-- [ ] 3.4 Two devices (manager plus anonymous member) see each other's definition, assessment, goal, ranking and progress changes within a few seconds
+- [x] 3.4 Two devices (manager plus anonymous member) see each other's definition, assessment, goal, ranking and progress changes within a few seconds
 - [ ] 3.5 Roadmap unknowns answered in `change.md` Notes: anonymous delivery and DELETE behaviour
 - [ ] 3.6 After the production deploy the "Verify production" CI step is green with the Realtime step reported
