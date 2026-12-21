@@ -182,24 +182,24 @@ None. Existing locked assessments already carry `definitions_snapshot`; an asses
 
 #### Automated
 
-- [x] 1.1 New tests pass: `npm run test:run`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 New tests pass: `npm run test:run` — e30a183
+- [x] 1.2 Type check passes: `npx astro check` — e30a183
+- [x] 1.3 Lint passes: `npm run lint` — e30a183
 
 ### Phase 2: Summary and report wiring
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm run test:run`
-- [ ] 2.2 Type check passes: `npx astro check`
-- [ ] 2.3 Lint passes: `npm run lint`
-- [ ] 2.4 Build passes: `npm run build`
+- [x] 2.1 Unit tests pass: `npm run test:run`
+- [x] 2.2 Type check passes: `npx astro check`
+- [x] 2.3 Lint passes: `npm run lint`
+- [x] 2.4 Build passes: `npm run build`
 - [ ] 2.5 Smoke passes against a local build with local Supabase, including the new step: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.6 After lock and a definition edit, the summary shows the level with agreed and current wording side by side under its category
-- [ ] 2.7 The default report shows the same section; a report opened from "Locked snapshots" compares that snapshot to today's wording
-- [ ] 2.8 With two locks, the summary compares to the second one only
-- [ ] 2.9 With nothing locked the section is absent; with a lock and no later edits it shows the "No definitions have changed" line
-- [ ] 2.10 Print preview of the report keeps each category group together and fits a handful of changes on one page
+- [x] 2.6 After lock and a definition edit, the summary shows the level with agreed and current wording side by side under its category
+- [x] 2.7 The default report shows the same section; a report opened from "Locked snapshots" compares that snapshot to today's wording
+- [x] 2.8 With two locks, the summary compares to the second one only
+- [x] 2.9 With nothing locked the section is absent; with a lock and no later edits it shows the "No definitions have changed" line
+- [x] 2.10 Print preview of the report keeps each category group together and fits a handful of changes on one page
