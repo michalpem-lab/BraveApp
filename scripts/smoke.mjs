@@ -93,7 +93,10 @@ async function api(cookies, path, method = "GET", body) {
   return { status: response.status, data };
 }
 
-const REALTIME_TIMEOUT_MS = 10_000;
+const REALTIME_SUBSCRIBE_TIMEOUT_MS = 10_000;
+const REALTIME_EVENT_TIMEOUT_MS = 20_000;
+// SUBSCRIBED is reported before Realtime reliably delivers changes; the first event right after it was once lost in production.
+const REALTIME_SETTLE_MS = 2_000;
 const REALTIME_TABLES = ["level_definitions", "goal_comments"];
 
 // The browser session lives in sb-<ref>-auth-token (possibly split into .0, .1 chunks) as "base64-" + base64url(JSON).
@@ -134,7 +137,10 @@ async function openRealtimeSocket({ url, key, token, projectId, label, sockets }
     );
   }
   await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("channel never reached SUBSCRIBED")), REALTIME_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => reject(new Error("channel never reached SUBSCRIBED")),
+      REALTIME_SUBSCRIBE_TIMEOUT_MS,
+    );
     socket.channel.subscribe((status, error) => {
       if (status === "SUBSCRIBED") {
         clearTimeout(timer);
@@ -149,7 +155,7 @@ async function openRealtimeSocket({ url, key, token, projectId, label, sockets }
 }
 
 // Resolves with the first matching event (also one that already arrived) and rejects after the timeout.
-function waitForEvent(socket, predicate, timeoutMs = REALTIME_TIMEOUT_MS) {
+function waitForEvent(socket, predicate, timeoutMs = REALTIME_EVENT_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     const seen = socket.events.find(predicate);
     if (seen) {
@@ -168,6 +174,11 @@ function waitForEvent(socket, predicate, timeoutMs = REALTIME_TIMEOUT_MS) {
     }
     socket.listeners.add(onEvent);
   });
+}
+
+// Names only (table and type), never row contents, so a failure log shows what did arrive without leaking data.
+function eventsSeen(socket) {
+  return socket.events.length ? socket.events.map((e) => `${e.table}:${e.type}`).join(", ") : "none";
 }
 
 // Never rejects: a missing event is a failed assertion for the caller to report, not an unhandled rejection.
@@ -563,6 +574,7 @@ function planningFlowSteps() {
                 const common = { url: realtimeUrl, key: realtimeKey, projectId: state.projectId, sockets };
                 live.manager = await openRealtimeSocket({ ...common, token: managerToken, label: "manager" });
                 live.member = await openRealtimeSocket({ ...common, token: memberToken, label: "member" });
+                await new Promise((resolve) => setTimeout(resolve, REALTIME_SETTLE_MS));
               } catch (error) {
                 return { status: 0, data: `subscribe failed: ${error.message}` };
               }
@@ -591,7 +603,10 @@ function planningFlowSteps() {
               try {
                 return (await received)
                   ? { status: 200, data: "member received the UPDATE" }
-                  : { status: 0, data: `no UPDATE event within ${REALTIME_TIMEOUT_MS / 1000}s` };
+                  : {
+                      status: 0,
+                      data: `no UPDATE event within ${REALTIME_EVENT_TIMEOUT_MS / 1000}s (member socket saw: ${eventsSeen(live.member)})`,
+                    };
               } finally {
                 // If this restore fails, the production cleanup step below resets the wording anyway.
                 const restore = await api(managerJar, `${p()}/definitions/${current.id}`, "PATCH", {
@@ -619,7 +634,10 @@ function planningFlowSteps() {
               state.liveCommentId = res.data?.id;
               return (await received)
                 ? { status: 201, data: "manager received the INSERT" }
-                : { status: 0, data: `no INSERT event within ${REALTIME_TIMEOUT_MS / 1000}s` };
+                : {
+                    status: 0,
+                    data: `no INSERT event within ${REALTIME_EVENT_TIMEOUT_MS / 1000}s (manager socket saw: ${eventsSeen(live.manager)})`,
+                  };
             }),
             { status: 201 },
           ],
