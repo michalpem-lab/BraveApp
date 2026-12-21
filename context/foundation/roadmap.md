@@ -3,7 +3,7 @@ project: Team Goals Management Platform 2027
 version: 1
 status: draft
 created: 2026-12-10
-updated: 2026-12-14
+updated: 2026-12-21
 prd_version: 1
 main_goal: speed
 top_blocker: decisions
@@ -45,9 +45,9 @@ Strategic planning sessions fail because people interpret capability levels diff
 | ---- | -------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
 | F-01 | production-error-visibility      | (foundation) production errors are captured with enough context to diagnose them                         | —             | NFR Data durability, NFR Multi-user concurrent safety                                                            | ready    |
 | S-01 | full-planning-flow-check         | manager and an invited member can complete the whole planning flow on the live app, re-proven per deploy | —             | US-01, US-02, US-03, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014 | done |
-| S-02 | live-collaboration-in-production | team members on separate devices see each other's changes within seconds without losing edits            | S-01          | US-01, US-02, FR-004, FR-009, NFR Real-time visibility, NFR Multi-user concurrent safety                         | proposed |
+| S-02 | live-collaboration-in-production | team members on separate devices see each other's changes within seconds without losing edits            | S-01          | US-01, US-02, FR-004, FR-009, NFR Real-time visibility, NFR Multi-user concurrent safety                         | done |
 | S-03 | team-access-and-roster           | manager enters the team list first and each member joins as (and returns to) their roster entry          | —             | US-01, FR-001, FR-002, FR-008, Access Control                                                                    | done        |
-| S-04 | planning-vs-current-definitions  | team can see the definitions agreed at lock next to the current wording, in the summary and report       | S-01          | US-01, FR-004, FR-013, FR-014, Business Logic rule 1                                                             | proposed |
+| S-04 | planning-vs-current-definitions  | team can see the definitions agreed at lock next to the current wording, in the summary and report       | S-01          | US-01, FR-004, FR-013, FR-014, Business Logic rule 1                                                             | done |
 | S-05 | assessment-target-radar          | team sees all six categories on one radar with current level, target level and the gap between them      | —             | US-01, FR-005, FR-006, FR-013                                                                                    | done     |
 | S-06 | report-goals-by-dimension        | manager prints a report with a board of goals grouped in one column per category                         | —             | US-02, FR-007, FR-014, NFR Report clarity                                                                        | done     |
 
@@ -118,7 +118,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
   - Does the hosted Supabase project deliver RLS-scoped live updates to anonymously signed-in members? — Owner: team. Block: no.
   - When two people edit the same definition, is silent last-write-wins acceptable, or should the second editor be warned? — Owner: user. Block: no.
 - **Risk:** Live updates are the core of the shared-definitions idea and have never been observed in production; sequenced right after S-01 so the flow check can drive a two-user session.
-- **Status:** proposed
+- **Status:** done
 
 ### S-03: Team access and roster
 
@@ -146,7 +146,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
 - **Unknowns:**
   - Do the existing history view and report already present the locked snapshot, or only current definitions? — Owner: team. Block: no.
 - **Risk:** Serves the 3-month check-in promise ("what we agreed vs. what changed"); placed after S-01 because the flow check produces a locked assessment to compare against.
-- **Status:** proposed
+- **Status:** done
 
 ### S-05: Assessment radar (current vs. target)
 
@@ -181,9 +181,9 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
 | ---------- | -------------------------------- | ---------------------------------------------------------------------- | --------------------- | --------------------------------------------------------- |
 | F-01       | production-error-visibility      | Capture production errors with diagnostic context                      | yes                   | Run `/10x-plan production-error-visibility`               |
 | S-01       | full-planning-flow-check         | Prove the full planning flow on the live app on every deploy           | yes                   | Run `/10x-plan full-planning-flow-check` (north star)     |
-| S-02       | live-collaboration-in-production | Verify live updates and concurrent-edit safety in production           | no                    | Waits for S-01                                            |
+| S-02       | live-collaboration-in-production | Verify live updates and concurrent-edit safety in production           | yes                   | Run `/10x-implement live-collaboration-in-production phase 1` |
 | S-03       | team-access-and-roster           | Manager-entered team roster with join-by-claim and re-access           | yes                   | Run `/10x-plan team-access-and-roster`                    |
-| S-04       | planning-vs-current-definitions  | Show locked-assessment definitions next to current ones                | no                    | Waits for S-01                                            |
+| S-04       | planning-vs-current-definitions  | Show locked-assessment definitions next to current ones                | yes                   | Run `/10x-implement planning-vs-current-definitions phase 1` |
 | S-05       | assessment-target-radar          | Radar view of current vs. target level per category                    | yes                   | Run `/10x-plan assessment-target-radar`                   |
 | S-06       | report-goals-by-dimension        | Report board with goals grouped by category                            | yes                   | Run `/10x-plan report-goals-by-dimension`                 |
 
@@ -214,3 +214,5 @@ Resolved 2026-12-10: team access model → manager enters the team list first (S
 - **S-03: manager enters the team member list first (at or right after project creation); goals can be assigned to listed members before they join, and each member joins via the link by picking their own roster entry — and can return to it from a new device or after clearing the browser.** — Archived 2026-12-14 → `context/archive/2026-12-10-team-access-and-roster/`. Lesson: —.
 - **S-05: team sees all six categories on one radar — rings 1–5 from the centre outward, one sector per category, current level and target level as distinct markers with an arrow showing the planned move — matching `docs/design/assessment-radar.png`.** — Archived 2026-12-14 → `context/archive/2026-12-14-design-radar-and-goals-board/` (delivered with S-06 under change `design-radar-and-goals-board`). Lesson: —.
 - **S-06: manager prints a final report that includes a "<year> GOALS [<project>]" board — one column per category (Technology, Efficiency, Quality, Innovation, Operation, People) with the goals entered for that category listed beneath — matching `docs/design/report-goals-by-dimension.png`.** — Archived 2026-12-14 → `context/archive/2026-12-14-design-radar-and-goals-board/` (delivered with S-05 under change `design-radar-and-goals-board`). Lesson: —.
+- **S-02: team members on separate devices see each other's definition, assessment, goal and ranking changes within seconds, and simultaneous edits never silently lose data.** — Archived 2026-12-21 → `context/archive/2026-12-21-live-collaboration-in-production/`. Lesson: —.
+- **S-04: team can see the level definitions as agreed when the assessment was locked next to the current wording, in the summary and the printable report.** — Archived 2026-12-21 → `context/archive/2026-12-21-planning-vs-current-definitions/`. Lesson: —.
