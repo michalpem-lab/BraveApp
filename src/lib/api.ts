@@ -3,14 +3,16 @@ import type { z } from "astro/zod";
 import type { User } from "@supabase/supabase-js";
 import { createClient, type TypedSupabaseClient } from "@/lib/supabase";
 import { idParam } from "@/lib/schemas";
+import { captureThrown, describeUser, logError, type ErrorContext } from "@/lib/error-log";
 
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
     readonly details?: unknown,
+    cause?: unknown,
   ) {
-    super(message);
+    super(message, cause === undefined ? undefined : { cause });
   }
 }
 
@@ -39,7 +41,9 @@ const PG_STATUS: Record<string, number> = {
 
 export function fromPostgrest(error: PostgrestLikeError): HttpError {
   const status = (error.code ? PG_STATUS[error.code] : undefined) ?? 500;
-  return new HttpError(status, status === 500 ? "Unexpected database error" : error.message);
+  return status === 500
+    ? new HttpError(status, "Unexpected database error", undefined, error)
+    : new HttpError(status, error.message);
 }
 
 export async function parseBody<S extends z.ZodType>(request: Request, schema: S): Promise<z.output<S>> {
@@ -75,17 +79,33 @@ export function requireAuth(context: APIContext): AuthedContext {
   return { supabase, user };
 }
 
-// Wraps a route so thrown HttpErrors become JSON error responses.
+function errorContext(context: APIContext, status?: number): ErrorContext {
+  const projectId = context.params.projectId;
+  const requestId = context.request.headers.get("cf-ray");
+  return {
+    source: "api",
+    route: context.routePattern,
+    method: context.request.method,
+    ...(projectId !== undefined && { projectId }),
+    ...describeUser(context.locals.user),
+    ...(requestId !== null && { requestId }),
+    ...(status !== undefined && { status }),
+  };
+}
+
+// Wraps a route so thrown HttpErrors become JSON error responses; every 5xx is logged and carries an errorId.
 export function handler(fn: (context: APIContext) => Promise<Response>) {
   return async (context: APIContext): Promise<Response> => {
     try {
       return await fn(context);
     } catch (error) {
       if (error instanceof HttpError) {
-        return json({ error: error.message, details: error.details }, error.status);
+        const errorId = captureThrown(error, errorContext(context, error.status));
+        const body = { error: error.message, details: error.details, ...(errorId !== null && { errorId }) };
+        return json(body, error.status);
       }
-      console.error(error);
-      return json({ error: "Internal server error" }, 500);
+      const errorId = logError(error, errorContext(context));
+      return json({ error: "Internal server error", errorId }, 500);
     }
   };
 }
