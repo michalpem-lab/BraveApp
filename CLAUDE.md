@@ -28,6 +28,14 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 Migrations live in `supabase/migrations/`. Tables: `projects`, `project_members` (roster entries with their own `id`; `user_id` is null until someone joins, after a link reset and after soft removal), `member_invites` (personal link codes, manager-only, not in Realtime), `level_definitions` (+ trigger-written `level_definition_versions`), `assessments` (draft/locked with `definitions_snapshot`) + `assessment_entries`, `goals` (owner is `owner_member_id`, a roster entry), `goal_progress_updates` (append-only, must carry a number), `goal_comments` (one reply level). Locking an assessment freezes it and opens a new draft copied from it.
 
+### Error capture
+
+- Server errors are logged as one `app_error` object per failure (`console.error`, so Workers Logs indexes the fields): `errorId`, `source` (`api`, `page` or `browser`), `route`, `method`, `projectId`, `userId`, `role`, `requestId` (`cf-ray`), `status`, `name`, `message`, `stack`, cause code/message, and for browser reports `clientPath` and `clientSource`. Never log request bodies, headers, cookies or emails; the fields are copied one by one in `src/lib/error-log.ts`.
+- `handler()` (`src/lib/api.ts`) logs every 5xx and returns its `errorId`; `src/middleware.ts` logs page errors and renders the 500 page with the same id. A 5xx message in the UI ends with "(reference: <id>)".
+- Browser errors (`error`, `unhandledrejection`, island hydration failures) are sent by `src/lib/client-error-reporter.ts`, installed in `Layout.astro`, to `POST /api/client-errors` (at most 5 per page load, join codes masked). Reports come only from signed-in pages; an anonymous member must belong to the reported project, otherwise nothing is logged.
+- Errors thrown while a streamed page renders (after the response has started) appear only as Astro's plain error line, without an `errorId`.
+- Workers Logs keeps entries for at most 7 days. To look up a reference, filter on `errorId` in the Cloudflare dashboard (Workers Logs, Query Builder); `npx wrangler tail` only streams live output and cannot find a past line.
+
 ### shadcn/ui
 
 "new-york" style variant. Install new components with `npx shadcn@latest add [name]`.

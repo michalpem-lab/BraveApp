@@ -45,3 +45,9 @@ const { title = "10x Astro Starter" } = Astro.props;
     height: 100%;
   }
 </style>
+
+<script>
+  import { installErrorReporter } from "@/lib/client-error-reporter";
+
+  installErrorReporter();
+</script>

@@ -3,6 +3,7 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly details?: unknown,
+    readonly errorId?: string,
   ) {
     super(message);
   }
@@ -26,7 +27,11 @@ export async function apiFetch<T = unknown>(
         ? payload.error
         : `Request failed (${response.status})`;
     const details = payload && typeof payload === "object" && "details" in payload ? payload.details : undefined;
-    throw new ApiError(response.status, message, details);
+    const errorId =
+      payload && typeof payload === "object" && "errorId" in payload && typeof payload.errorId === "string"
+        ? payload.errorId
+        : undefined;
+    throw new ApiError(response.status, errorId ? `${message} (reference: ${errorId})` : message, details, errorId);
   }
   return payload as T;
 }
