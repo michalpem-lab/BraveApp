@@ -311,5 +311,5 @@ None: no schema, secret or dependency change. Existing 5xx JSON responses gain a
 #### Manual
 
 - [x] 3.6 A console-thrown error locally gives a 201 and one `source: "browser"` line; further errors respect the cap of 5 — b8902aa
-- [ ] 3.7 After deploy, a console-thrown error on production is findable by `errorId` in Workers Logs with route, role and project id, and the smoke `smoke-client-error` line is findable
-- [ ] 3.8 Retention window and search steps recorded in `change.md` Notes
+- [x] 3.7 After deploy, a console-thrown error on production is findable by `errorId` in Workers Logs with route, role and project id, and the smoke `smoke-client-error` line is findable
+- [x] 3.8 Retention window and search steps recorded in `change.md` Notes
