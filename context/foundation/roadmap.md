@@ -3,7 +3,7 @@ project: Team Goals Management Platform 2027
 version: 1
 status: draft
 created: 2026-12-10
-updated: 2026-12-21
+updated: 2026-12-29
 prd_version: 1
 main_goal: speed
 top_blocker: decisions
@@ -43,7 +43,7 @@ Strategic planning sessions fail because people interpret capability levels diff
 
 | ID   | Change ID                        | Outcome (user can …)                                                                                     | Prerequisites | PRD refs                                                                                                         | Status   |
 | ---- | -------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
-| F-01 | production-error-visibility      | (foundation) production errors are captured with enough context to diagnose them                         | —             | NFR Data durability, NFR Multi-user concurrent safety                                                            | ready    |
+| F-01 | production-error-visibility      | (foundation) production errors are captured with enough context to diagnose them                         | —             | NFR Data durability, NFR Multi-user concurrent safety                                                            | done |
 | S-01 | full-planning-flow-check         | manager and an invited member can complete the whole planning flow on the live app, re-proven per deploy | —             | US-01, US-02, US-03, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-008, FR-009, FR-010, FR-011, FR-012, FR-013, FR-014 | done |
 | S-02 | live-collaboration-in-production | team members on separate devices see each other's changes within seconds without losing edits            | S-01          | US-01, US-02, FR-004, FR-009, NFR Real-time visibility, NFR Multi-user concurrent safety                         | done |
 | S-03 | team-access-and-roster           | manager enters the team list first and each member joins as (and returns to) their roster entry          | —             | US-01, FR-001, FR-002, FR-008, Access Control                                                                    | done        |
@@ -89,7 +89,7 @@ Feature coverage at milestone start: FR-002–FR-014 are implemented end to end;
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Kept to error capture only (no dashboards or metrics) so it does not grow into a monitoring project before the deadline.
-- **Status:** ready
+- **Status:** done
 
 ## Slices
 
