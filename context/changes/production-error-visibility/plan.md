@@ -302,14 +302,14 @@ None: no schema, secret or dependency change. Existing 5xx JSON responses gain a
 
 #### Automated
 
-- [x] 3.1 Tests pass (reporter, schema): `npm run test:run`
-- [x] 3.2 Type check passes: `npx astro check`
-- [x] 3.3 Lint passes: `npm run lint`
-- [x] 3.4 Build passes: `npm run build`
+- [x] 3.1 Tests pass (reporter, schema): `npm run test:run` — b8902aa
+- [x] 3.2 Type check passes: `npx astro check` — b8902aa
+- [x] 3.3 Lint passes: `npm run lint` — b8902aa
+- [x] 3.4 Build passes: `npm run build` — b8902aa
 - [ ] 3.5 CI smoke passes including the new client-error steps: `npm run smoke`
 
 #### Manual
 
-- [x] 3.6 A console-thrown error locally gives a 201 and one `source: "browser"` line; further errors respect the cap of 5
+- [x] 3.6 A console-thrown error locally gives a 201 and one `source: "browser"` line; further errors respect the cap of 5 — b8902aa
 - [ ] 3.7 After deploy, a console-thrown error on production is findable by `errorId` in Workers Logs with route, role and project id, and the smoke `smoke-client-error` line is findable
 - [ ] 3.8 Retention window and search steps recorded in `change.md` Notes
