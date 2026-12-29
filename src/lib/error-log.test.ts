@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildErrorLog, captureThrown, describeUser, newErrorId, type ErrorContext } from "@/lib/error-log";
+import {
+  buildErrorLog,
+  captureThrown,
+  describeUser,
+  newErrorId,
+  shouldLogAuthError,
+  type ErrorContext,
+} from "@/lib/error-log";
 
 const context: ErrorContext = { source: "api", route: "/api/projects/[projectId]/goals" };
 
@@ -92,6 +99,23 @@ describe("buildErrorLog", () => {
     const circular: Record<string, unknown> = {};
     circular.self = circular;
     expect(buildErrorLog(circular, context, "abcd1234").message).toBe("[object Object]");
+  });
+});
+
+describe("shouldLogAuthError", () => {
+  it("skips a missing error and expected 4xx results", () => {
+    expect(shouldLogAuthError(null)).toBe(false);
+    expect(shouldLogAuthError(undefined)).toBe(false);
+    expect(shouldLogAuthError({ status: 400 })).toBe(false);
+    expect(shouldLogAuthError({ status: 401 })).toBe(false);
+    expect(shouldLogAuthError({ status: 499 })).toBe(false);
+  });
+
+  it("logs a missing status, a network failure and server errors", () => {
+    expect(shouldLogAuthError({})).toBe(true);
+    expect(shouldLogAuthError({ status: 0 })).toBe(true);
+    expect(shouldLogAuthError({ status: 500 })).toBe(true);
+    expect(shouldLogAuthError({ status: 503 })).toBe(true);
   });
 });
 

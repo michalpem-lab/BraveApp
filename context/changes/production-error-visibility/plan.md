@@ -273,30 +273,30 @@ None: no schema, secret or dependency change. Existing 5xx JSON responses gain a
 
 #### Automated
 
-- [x] 1.1 Unit tests for the new module pass: `npm run test:run`
-- [x] 1.2 Type check passes: `npx astro check`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Build passes: `npm run build`
+- [x] 1.1 Unit tests for the new module pass: `npm run test:run` — b550b13
+- [x] 1.2 Type check passes: `npx astro check` — b550b13
+- [x] 1.3 Lint passes: `npm run lint` — b550b13
+- [x] 1.4 Build passes: `npm run build` — b550b13
 
 #### Manual
 
-- [x] 1.5 A forced database-style 500 returns an `errorId` and logs exactly one matching JSON line with route, user id, role and cause
-- [x] 1.6 A normal 4xx (forbidden status change by a member) produces no log line
-- [x] 1.7 The inline error message of an island shows the same reference for a forced 500
+- [x] 1.5 A forced database-style 500 returns an `errorId` and logs exactly one matching JSON line with route, user id, role and cause — b550b13
+- [x] 1.6 A normal 4xx (forbidden status change by a member) produces no log line — b550b13
+- [x] 1.7 The inline error message of an island shows the same reference for a forced 500 — b550b13
 
 ### Phase 2: Page errors
 
 #### Automated
 
-- [ ] 2.1 Tests pass: `npm run test:run`
-- [ ] 2.2 Type check passes: `npx astro check`
-- [ ] 2.3 Lint passes: `npm run lint`
-- [ ] 2.4 Build passes: `npm run build`
+- [x] 2.1 Tests pass: `npm run test:run`
+- [x] 2.2 Type check passes: `npx astro check`
+- [x] 2.3 Lint passes: `npm run lint`
+- [x] 2.4 Build passes: `npm run build`
 
 #### Manual
 
-- [ ] 2.5 A page forced to throw shows the plain 500 page with a reference and logs one `source: "page"` line with the same id
-- [ ] 2.6 Signed-out `/dashboard` still redirects to sign-in; a normal page and a 404 API route behave as before
+- [x] 2.5 A page forced to throw shows the plain 500 page with a reference and logs one `source: "page"` line with the same id
+- [x] 2.6 Signed-out `/dashboard` still redirects to sign-in; a normal page and a 404 API route behave as before
 
 ### Phase 3: Browser errors and proof
 

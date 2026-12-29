@@ -114,6 +114,13 @@ export function logError(error: unknown, context: ErrorContext): string {
   return errorId;
 }
 
+// Expected auth results (no session, expired or invalid token) carry a 4xx status; a missing status, 0 (network
+// failure) or 5xx means Supabase itself failed and the request silently continues as signed out.
+export function shouldLogAuthError(error: { status?: number } | null | undefined): boolean {
+  if (!error) return false;
+  return error.status === undefined || error.status === 0 || error.status >= 500;
+}
+
 // Returns null (nothing logged) for expected client errors; logs everything else and returns its reference id.
 export function captureThrown(error: unknown, context: ErrorContext): string | null {
   const status =
