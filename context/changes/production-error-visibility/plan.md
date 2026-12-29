@@ -306,7 +306,7 @@ None: no schema, secret or dependency change. Existing 5xx JSON responses gain a
 - [x] 3.2 Type check passes: `npx astro check` — b8902aa
 - [x] 3.3 Lint passes: `npm run lint` — b8902aa
 - [x] 3.4 Build passes: `npm run build` — b8902aa
-- [ ] 3.5 CI smoke passes including the new client-error steps: `npm run smoke`
+- [x] 3.5 CI smoke passes including the new client-error steps: `npm run smoke` — 0e8b6c4
 
 #### Manual
 
