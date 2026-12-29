@@ -1,7 +1,7 @@
 ---
 change_id: production-error-visibility
 title: Production error visibility
-status: implementing
+status: implemented
 created: 2026-12-21
 updated: 2026-12-29
 archived_at: null
