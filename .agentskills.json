@@ -1,0 +1,20 @@
+{
+  "skills": [
+    {
+      "id": "052e6233-e76f-4bb1-a11f-7fcfefc88eab/slide-deck-creation",
+      "version": "",
+      "source": "personal-catalog:f9035eae-ed35-41b0-bad7-6ff4b64f9c1e@ac54ee7896b3",
+      "origin": "personal-catalog",
+      "installed_hash": "8a95280c1040faa130f74f4d6b629e8fd748b23fa2d2e6be83104c2147a086aa",
+      "locally_modified": false,
+      "targets": [
+        {
+          "editor": "github-copilot",
+          "installed_hash": "8a95280c1040faa130f74f4d6b629e8fd748b23fa2d2e6be83104c2147a086aa",
+          "locally_modified": false,
+          "upstream_version": ""
+        }
+      ]
+    }
+  ]
+}
