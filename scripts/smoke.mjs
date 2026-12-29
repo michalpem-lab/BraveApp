@@ -258,6 +258,13 @@ function planningFlowSteps() {
     };
   const entries = () => state.assessment?.entries ?? [];
   const goal = (id) => `${p()}/goals/${id}`;
+  // The message is searchable in Workers Logs after a production run.
+  const clientError = (withProject = true) => ({
+    source: "error",
+    message: `smoke-client-error ${Date.now()}`,
+    path: `/p/${state.projectId}`,
+    ...(withProject && { projectId: state.projectId }),
+  });
   const realtimeUrl = process.env.SMOKE_SUPABASE_URL?.trim();
   const realtimeKey = process.env.SMOKE_SUPABASE_ANON_KEY?.trim();
   const realtimeEnabled = PRODUCTION && Boolean(realtimeUrl && realtimeKey);
@@ -353,6 +360,32 @@ function planningFlowSteps() {
       { status: 200 },
     ],
     ["member opens project page", () => request(`/p/${state.projectId}`, { cookies: memberJar }), { status: 200 }],
+
+    // Browser error reports: the route needs a session, and an anonymous member must name a project they belong to.
+    [
+      "signed-out visitor cannot report a browser error",
+      check(() => api(new Map(), "/api/client-errors", "POST", clientError())),
+      { status: 401 },
+    ],
+    [
+      "invalid browser error report is rejected",
+      check(() => api(memberJar, "/api/client-errors", "POST", { source: "console", message: "" })),
+      { status: 400 },
+    ],
+    [
+      "member report without a project id is rejected",
+      check(() => api(memberJar, "/api/client-errors", "POST", clientError(false))),
+      { status: 400 },
+    ],
+    [
+      "member reports a browser error for their project",
+      check(
+        () => api(memberJar, "/api/client-errors", "POST", clientError()),
+        (data) => /^[0-9a-f]{8}$/.test(data?.errorId ?? ""),
+        "expected an 8-character errorId",
+      ),
+      { status: 201 },
+    ],
     ["member cannot read the team list", check(() => api(memberJar, `${p()}/members`)), { status: 403 }],
 
     // Level definitions: shared edit with preserved history (FR-003, FR-004).

@@ -288,28 +288,28 @@ None: no schema, secret or dependency change. Existing 5xx JSON responses gain a
 
 #### Automated
 
-- [x] 2.1 Tests pass: `npm run test:run`
-- [x] 2.2 Type check passes: `npx astro check`
-- [x] 2.3 Lint passes: `npm run lint`
-- [x] 2.4 Build passes: `npm run build`
+- [x] 2.1 Tests pass: `npm run test:run` — d00e132
+- [x] 2.2 Type check passes: `npx astro check` — d00e132
+- [x] 2.3 Lint passes: `npm run lint` — d00e132
+- [x] 2.4 Build passes: `npm run build` — d00e132
 
 #### Manual
 
-- [x] 2.5 A page forced to throw shows the plain 500 page with a reference and logs one `source: "page"` line with the same id
-- [x] 2.6 Signed-out `/dashboard` still redirects to sign-in; a normal page and a 404 API route behave as before
+- [x] 2.5 A page forced to throw shows the plain 500 page with a reference and logs one `source: "page"` line with the same id — d00e132
+- [x] 2.6 Signed-out `/dashboard` still redirects to sign-in; a normal page and a 404 API route behave as before — d00e132
 
 ### Phase 3: Browser errors and proof
 
 #### Automated
 
-- [ ] 3.1 Tests pass (reporter, schema): `npm run test:run`
-- [ ] 3.2 Type check passes: `npx astro check`
-- [ ] 3.3 Lint passes: `npm run lint`
-- [ ] 3.4 Build passes: `npm run build`
+- [x] 3.1 Tests pass (reporter, schema): `npm run test:run`
+- [x] 3.2 Type check passes: `npx astro check`
+- [x] 3.3 Lint passes: `npm run lint`
+- [x] 3.4 Build passes: `npm run build`
 - [ ] 3.5 CI smoke passes including the new client-error steps: `npm run smoke`
 
 #### Manual
 
-- [ ] 3.6 A console-thrown error locally gives a 201 and one `source: "browser"` line; further errors respect the cap of 5
+- [x] 3.6 A console-thrown error locally gives a 201 and one `source: "browser"` line; further errors respect the cap of 5
 - [ ] 3.7 After deploy, a console-thrown error on production is findable by `errorId` in Workers Logs with route, role and project id, and the smoke `smoke-client-error` line is findable
 - [ ] 3.8 Retention window and search steps recorded in `change.md` Notes

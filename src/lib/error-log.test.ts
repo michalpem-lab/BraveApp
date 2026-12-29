@@ -69,6 +69,15 @@ describe("buildErrorLog", () => {
     expect(entry.stack).toContain("boom");
   });
 
+  it("carries the browser path and event source", () => {
+    const entry = buildErrorLog(
+      new Error("boom"),
+      { source: "browser", route: "/api/client-errors", clientPath: "/p/1", clientSource: "hydration" },
+      "abcd1234",
+    );
+    expect(entry).toMatchObject({ source: "browser", clientPath: "/p/1", clientSource: "hydration" });
+  });
+
   it("only contains known keys and ignores unexpected context properties", () => {
     const leaky = { ...context, email: "a@b.c", body: "secret", headers: { cookie: "x" } } as ErrorContext;
     const entry = buildErrorLog("plain", leaky, "abcd1234");

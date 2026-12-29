@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addMembersSchema,
+  clientErrorSchema,
   createProjectSchema,
   joinProjectSchema,
   progressUpdateSchema,
@@ -43,6 +44,29 @@ describe("updateGoalSchema", () => {
 
   it("rejects an empty patch", () => {
     expect(updateGoalSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("clientErrorSchema", () => {
+  const valid = { source: "error", message: "  boom ", path: "/p/x" };
+
+  it("trims text and treats stack and projectId as optional", () => {
+    const result = clientErrorSchema.safeParse(valid);
+    expect(result.success && result.data).toEqual({ source: "error", message: "boom", path: "/p/x" });
+  });
+
+  it("rejects an unknown source, an empty message and a malformed project id", () => {
+    expect(clientErrorSchema.safeParse({ ...valid, source: "console" }).success).toBe(false);
+    expect(clientErrorSchema.safeParse({ ...valid, message: "   " }).success).toBe(false);
+    expect(clientErrorSchema.safeParse({ ...valid, projectId: "not-a-uuid" }).success).toBe(false);
+  });
+
+  it("enforces the length limits", () => {
+    expect(clientErrorSchema.safeParse({ ...valid, message: "m".repeat(501) }).success).toBe(false);
+    expect(clientErrorSchema.safeParse({ ...valid, stack: "s".repeat(4001) }).success).toBe(false);
+    expect(clientErrorSchema.safeParse({ ...valid, path: "/".repeat(301) }).success).toBe(false);
+    const atLimit = { ...valid, message: "m".repeat(500), stack: "s".repeat(4000), path: "/".repeat(300) };
+    expect(clientErrorSchema.safeParse(atLimit).success).toBe(true);
   });
 });
 

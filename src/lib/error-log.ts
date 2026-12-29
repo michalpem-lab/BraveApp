@@ -1,5 +1,6 @@
 export type ErrorSource = "api" | "page" | "browser";
 export type ErrorRole = "manager" | "member" | "signed-out";
+export type ClientErrorSource = "error" | "unhandledrejection" | "hydration";
 
 export interface ErrorContext {
   source: ErrorSource;
@@ -11,6 +12,7 @@ export interface ErrorContext {
   requestId?: string;
   status?: number;
   clientPath?: string;
+  clientSource?: ClientErrorSource;
 }
 
 export interface ErrorLogEntry {
@@ -26,6 +28,7 @@ export interface ErrorLogEntry {
   requestId?: string;
   status?: number;
   clientPath?: string;
+  clientSource?: ClientErrorSource;
   name: string;
   message: string;
   stack?: string;
@@ -103,6 +106,7 @@ export function buildErrorLog(error: unknown, context: ErrorContext, errorId: st
   if (context.requestId !== undefined) entry.requestId = context.requestId;
   if (context.status !== undefined) entry.status = context.status;
   if (context.clientPath !== undefined) entry.clientPath = context.clientPath;
+  if (context.clientSource !== undefined) entry.clientSource = context.clientSource;
   if (isError && error.stack) entry.stack = truncate(error.stack, MAX_STACK);
   return { ...entry, ...describeCause(error) };
 }

@@ -97,6 +97,14 @@ export const commentSchema = z.object({
 
 export const idParam = z.uuid();
 
+export const clientErrorSchema = z.object({
+  source: z.enum(["error", "unhandledrejection", "hydration"]),
+  message: trimmed(500).min(1, "Message is required"),
+  stack: trimmed(4000).optional(),
+  path: trimmed(300),
+  projectId: z.uuid().optional(),
+});
+
 export const credentialsSchema = z.object({
   email: z.email("Enter a valid email address").trim().max(254),
   password: z.string().min(6, "Password must be at least 6 characters").max(72),
